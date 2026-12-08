@@ -23,6 +23,26 @@ html[lang=ja] .navbtn{font-size:12px;white-space:nowrap}
 .map3d{position:absolute;right:8px;bottom:8px;border:1px solid var(--willow);background:var(--willow);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.15);min-height:36px}
 .v3d{position:fixed;inset:0;z-index:40;background:var(--bg)}.v3d iframe{border:0;width:100%;height:100%;display:block}
 
+
+/* ---- app mode chooser and self-guided tour ---- */
+.pick{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 28px) 20px 32px}
+.pick .in{max-width:560px;margin:0 auto}.pick h1{font-family:var(--display);font-size:1.9rem;margin:6px 0 4px;color:var(--willow)}
+.pick .q{color:var(--muted);margin:0 0 18px}.pick .card{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;margin:0 0 14px;font:inherit;color:var(--fg);cursor:pointer}
+.pick .card b{display:block;font-size:1.2rem;margin-bottom:4px;font-family:var(--display)}.pick .card span{color:var(--muted);line-height:1.5}
+.pick .card.g b{color:var(--willow)}.pick .card.v b{color:var(--lantern)}.pick .top{display:flex;justify-content:space-between;align-items:center}
+.vis{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+.vis .vh{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;display:flex;gap:8px;align-items:center}
+.vis .vh .count{flex:1;font-weight:700;color:var(--muted)}.vis .in{max-width:640px;margin:0 auto;padding:16px 16px 0}
+.vis h2{font-family:var(--display);font-size:1.7rem;margin:4px 0 4px;line-height:1.25}.vis .sub{color:var(--muted);margin:0 0 10px;line-height:1.5}
+.vchip{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.9rem;font-weight:700;margin:0 0 10px}.vchip.ok{background:var(--willow-soft);color:var(--willow)}.vchip.soon{background:var(--lantern-soft);color:var(--lantern)}.vchip.no{background:var(--closed-soft);color:var(--closed)}
+.vsay p{font-size:calc(1.08rem * var(--zoom,1));line-height:1.75;margin:0 0 12px;padding:6px 10px;border-radius:10px;border-left:4px solid transparent;cursor:pointer}
+.vsay p.on{background:var(--lantern-soft);border-left-color:var(--lantern)}
+.vgps{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:14px 0}.vgps .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.vgps p{margin:0;color:var(--muted);line-height:1.5}.vmap{margin:10px 0 0}
+.vbar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.vbar .row{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}.vbar .btn{min-height:46px}.vbar #vPlay{flex:1;display:flex;gap:8px;justify-content:center;align-items:center;background:var(--willow);color:#fff;border-color:var(--willow);font-weight:700}
+.vdots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:640px;margin:0 auto 8px}.vdot{width:12px;height:12px;border-radius:50%;border:2px solid var(--willow);background:transparent;padding:0;cursor:pointer}.vdot.past{background:var(--willow-soft)}.vdot.on{background:var(--willow)}
+html.visitor .trainOnly{display:none}
 </style><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3F6E43"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kinosaki Tour"></head><body>
 <title>Kinosaki Tour Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -298,17 +318,31 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
 <div class="jump" id="settings" hidden role="dialog" aria-label="Settings">
   <div class="wrap">
     <h2>Settings <button class="btn" id="closeSet">Close</button></h2>
+    <div class="setg"><div class="label" id="setAppL">App mode</div><div class="modes" id="setApp"><button class="chipbtn" data-app="guide">Guide training</button><button class="chipbtn" data-app="visit">Self-guided tour</button></div></div>
     <div class="setg"><div class="label">Language</div><div class="modes" id="setLang"><button class="chipbtn" data-lang="en">English</button><button class="chipbtn" data-lang="ja">日本語</button></div><p class="where">The tour script stays in English. Japanese covers buttons, guide notes, directions, and shop info.</p></div>
-    <div class="setg"><div class="label">Script view</div><div class="modes" role="group" aria-label="View"><button class="chipbtn" id="modeFull" aria-pressed="true" aria-label="Full script" title="Full script"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M6 4a2 2 0 0 0-2 2v1h4V6a2 2 0 0 0-2-2z"/><path d="M7 20a2 2 0 0 0 2-2V7"/><path d="M12 9h4M12 12.5h4M12 16h2.5"/></svg><span>Full script</span></button><button class="chipbtn" id="modeCue" aria-pressed="false" aria-label="Cues only" title="Cues only"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="12" height="17" rx="2"/><path d="M7.5 8h5M7.5 11.5h3"/><path d="M20.5 9.5l-6.8 6.8-2.2.6.6-2.2 6.8-6.8a1.1 1.1 0 0 1 1.6 1.6z"/></svg><span>Cues only</span></button></div><p class="where">Full script shows every line. Cues only shows short reminders you tap to expand.</p></div>
-    <div class="setg"><div class="label">Practice tools</div><div class="modes"><button class="chipbtn" id="sentBtn" aria-pressed="true" aria-label="Read aloud one sentence at a time" title="Sentence by sentence"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01" style="stroke-width:2.8"/></svg><span>Sentence by sentence</span></button><button class="chipbtn" id="paceBtn" aria-pressed="false" aria-label="Time yourself reading a paragraph" title="Pace check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 2.5h4M12 2.5v4M18.2 7.3l1.3-1.3"/></svg><span>Pace check</span></button></div><p class="where">Reads one sentence at a time. Off reads a whole paragraph.</p><p class="where">Shows the time left at each stop while the tour clock runs.</p></div>
+    <div class="setg trainOnly"><div class="label">Script view</div><div class="modes" role="group" aria-label="View"><button class="chipbtn" id="modeFull" aria-pressed="true" aria-label="Full script" title="Full script"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7"/><path d="M6 4a2 2 0 0 0-2 2v1h4V6a2 2 0 0 0-2-2z"/><path d="M7 20a2 2 0 0 0 2-2V7"/><path d="M12 9h4M12 12.5h4M12 16h2.5"/></svg><span>Full script</span></button><button class="chipbtn" id="modeCue" aria-pressed="false" aria-label="Cues only" title="Cues only"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="12" height="17" rx="2"/><path d="M7.5 8h5M7.5 11.5h3"/><path d="M20.5 9.5l-6.8 6.8-2.2.6.6-2.2 6.8-6.8a1.1 1.1 0 0 1 1.6 1.6z"/></svg><span>Cues only</span></button></div><p class="where">Full script shows every line. Cues only shows short reminders you tap to expand.</p></div>
+    <div class="setg trainOnly"><div class="label">Practice tools</div><div class="modes"><button class="chipbtn" id="sentBtn" aria-pressed="true" aria-label="Read aloud one sentence at a time" title="Sentence by sentence"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01" style="stroke-width:2.8"/></svg><span>Sentence by sentence</span></button><button class="chipbtn" id="paceBtn" aria-pressed="false" aria-label="Time yourself reading a paragraph" title="Pace check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 2.5h4M12 2.5v4M18.2 7.3l1.3-1.3"/></svg><span>Pace check</span></button></div><p class="where">Reads one sentence at a time. Off reads a whole paragraph.</p><p class="where">Shows the time left at each stop while the tour clock runs.</p></div>
     <div class="setg"><div class="label">Reading speed</div><div class="modes" id="setRate"></div></div>
     <div class="setg"><div class="label">Voice</div><div class="setrow"><select id="voiceSel" class="setsel"></select><button class="btn" id="voiceTest">Test</button></div></div>
     <div class="setg"><div class="label">Text size</div><div class="modes" id="setZoom"><button class="chipbtn" data-z="0.9">Small</button><button class="chipbtn" data-z="1">Medium</button><button class="chipbtn" data-z="1.15">Large</button><button class="chipbtn" data-z="1.3">Extra large</button></div></div>
     <div class="setg"><div class="label">Theme</div><div class="modes" id="setTheme"><button class="chipbtn" data-t="">Automatic</button><button class="chipbtn" data-t="light">Light</button><button class="chipbtn" data-t="dark">Dark</button></div></div>
     <div class="setg"><div class="label">Keep screen on</div><div class="modes"><button class="chipbtn" id="wakeBtn" aria-pressed="false">Keep the screen on during the tour</button></div><p class="where" id="wakeNote">The screen stays on while the app is open.</p></div>
-    <div class="setg"><div class="label">Your details</div><button class="btn" id="setMine">Name and introduction (My Kinosaki)</button></div>
+    <div class="setg trainOnly"><div class="label">Your details</div><button class="btn" id="setMine">Name and introduction (My Kinosaki)</button></div>
     <div class="setg"><div class="label">Backup</div><div class="setrow"><button class="btn" id="bkSave">Save backup file</button><button class="btn" id="bkLoad">Restore from file</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden><p class="where" id="bkNote">Saves your notes, checklist, settings, and tour date to a file. Use it to move to a new phone.</p><button class="btn danger" id="bkReset">Reset everything</button></div>
   </div>
+</div>
+<div class="pick" id="pick" hidden><div class="in">
+  <div class="top"><span class="count">Kinosaki · 城崎温泉</span><button class="btn" id="pkLang">日本語</button></div>
+  <h1>Kinosaki Town Walk</h1><p class="q" id="pkQ"></p>
+  <button class="card g" id="pkGuide"><b></b><span></span></button>
+  <button class="card v" id="pkVisit"><b></b><span></span></button>
+  <p class="q" id="pkLater"></p></div></div>
+<div class="vis" id="vis" hidden>
+  <div class="vh"><span class="count" id="vCount"></span><button class="btn" id="vLang">日本語</button><button class="btn" id="vSet" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
+  <div class="in"><h2 id="vTitle"></h2><p class="sub" id="vSub"></p><div id="vStat"></div><div class="vsay" id="vSay"></div>
+    <div class="vgps"><div class="row"><button class="chipbtn" id="vFollow" aria-pressed="false"><span></span></button><button class="chipbtn" id="vAuto" aria-pressed="true"><span></span></button><button class="chipbtn" id="v3dBtn"><span></span></button></div><p id="vGps"></p></div>
+    <div class="vmap" id="vMap"></div></div>
+  <div class="vbar"><div class="vdots" id="vDots"></div><div class="row"><button class="btn" id="vPrev"></button><button class="btn" id="vPlay"></button><button class="btn" id="vNext"></button></div></div>
 </div>
 <div class="jump" id="jump" hidden>
   <div class="wrap">
@@ -1562,6 +1596,260 @@ function open3d(){ stopSpeech(); const m=(STOPS[idx].id||"").match(/^s(\d+)$/), 
 document.addEventListener("click",e=>{ if(e.target.closest(".map3d")) open3d(); });
 addEventListener("message",e=>{ if(e.data&&e.data.kt3d==="close") document.getElementById("v3d").hidden=true; });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!document.getElementById("v3d").hidden) document.getElementById("v3d").hidden=true; });
+// ---- Self-guided tour: visitor narration (English and Japanese), one entry per stop ----
+// sid = training stop id (map and 3D), pins = PINS keys (first one is where GPS looks), bath = BATHS key for live status
+const VTOUR=[
+{ sid:"welcome", pins:["sta"],
+  en:{t:"Welcome to Kinosaki Onsen", sub:"Start outside Kinosaki Onsen Station, out of the taxi line.",
+    say:["Welcome to Kinosaki Onsen! This audio guide will walk you through the town in a little over an hour.",
+      "We'll follow the willow-lined canal through the center of town, see several famous bath houses from the outside, hear a couple of old legends, taste the hot spring water, and finish near the ropeway, where you can watch eggs cooking in the hot spring.",
+      "The streets are narrow and some have no sidewalk, so please keep to the side and watch for cars and bikes. There's a restroom here at the station.",
+      "When you're ready, tap Next, or turn on Follow my location and the guide will move along with you."]},
+  ja:{t:"城崎温泉へようこそ", sub:"城崎温泉駅の前、タクシー乗り場から少し離れた場所から始めます。",
+    say:["城崎温泉へようこそ。この音声ガイドが、約1時間ちょっとで温泉街をご案内します。",
+      "柳並木の川沿いを歩きながら、有名な外湯をいくつか外から見学し、昔の伝説を聞き、温泉の湯を味わって、最後はロープウェイの近くで温泉たまごを作る様子を見ます。",
+      "道が狭く、歩道のない所もあるので、端を歩き、車や自転車に気をつけてください。トイレは駅にあります。",
+      "準備ができたら「次へ」を押すか、「現在地に合わせて進む」をオンにすると、歩く場所に合わせてガイドが進みます。"]}},
+
+{ sid:"s1", pins:["sta","sato"], bath:"sato",
+  en:{t:"Station square and Satono-yu", sub:"In the square in front of the station. Look for the wooden case full of geta sandals.",
+    say:["Kinosaki Onsen has been a hot spring town for about 1,300 years. Around 3,500 people live here, but visitors come from all over Japan and the world.",
+      "The heart of the town is its seven public bath houses, called sotoyu. People say the whole town is one big ryokan: the station is the entrance, the streets are the hallways, and the bath houses are the baths. All seven are tattoo-friendly, and there are also free foot baths around town. No towel or ticket needed, just roll up your pants.",
+      "Now look for the wooden case of geta, the wooden sandals. Each pair was presented by one of the ryokans in town to welcome guests. Every ryokan has its own geta and yukata, so tonight you can tell which inn people are staying at.",
+      "The large building next to the station is Satono-yu, the bath house closest to the station."]},
+  ja:{t:"駅前広場とさとの湯", sub:"駅前の広場で、下駄がたくさん並んだ木のケースを探してください。",
+    say:["城崎温泉は、約1300年の歴史を持つ温泉街です。人口は約3500人ですが、日本中、そして世界中から観光客が訪れます。",
+      "町の中心は、外湯と呼ばれる7つの公衆浴場です。「町全体がひとつの大きな旅館」と言われ、駅が玄関、道が廊下、外湯がお風呂にあたります。7つの外湯はすべてタトゥーOKで、町には無料の足湯もあります。タオルもチケットもいりません。",
+      "木のケースに並んでいるのは下駄です。町の旅館がそれぞれ奉納したもので、お客さまを歓迎する印です。旅館ごとに下駄と浴衣が違うので、夜になると、どの宿に泊まっているかが分かります。",
+      "駅の隣の大きな建物は、駅から一番近い外湯、さとの湯です。"]}},
+
+{ sid:"s2", pins:["oke","mik","ueda","deli"],
+  en:{t:"Station Street: crab and Tajima beef", sub:"Walk north up Station Street. Look for the fish market with blue awnings and a carved octopus.",
+    say:["You'll notice a lot of seafood restaurants on this street. The Sea of Japan is very close, so the fish here is about as fresh as it gets.",
+      "Kinosaki is famous for two local delicacies. The first is Matsuba crab, a kind of snow crab that can only be caught from November to March. {crab} In winter, people travel here from all over Japan just to eat it.",
+      "The second is Tajima beef. You've probably heard of Kobe beef. Here's something most people don't know: Kobe beef actually comes from Tajima cattle, and they're raised right here in this region.",
+      "If you'd like a taste without a full dinner, the butcher shop Gyusho Ueda sells Tajima beef croquettes and skewers to go, and a little further up, the Tajima Beef Delicatessen makes beef buns that are perfect for walking."]},
+  ja:{t:"駅通り：カニと但馬牛", sub:"駅通りを北へ。青いひさしと、タコの彫刻がある鮮魚店が目印です。",
+    say:["この通りには海鮮料理の店がたくさんあります。日本海がすぐ近くなので、魚がとても新鮮です。",
+      "城崎には有名な名物が二つあります。一つ目は松葉ガニ。ズワイガニの一種で、11月から3月までしか獲れません。{crab}冬になると、このカニを食べるために全国から人が訪れます。",
+      "二つ目は但馬牛です。神戸ビーフは聞いたことがあるかもしれません。実は、神戸ビーフのもとになるのは但馬牛で、まさにこの地域で育てられています。",
+      "気軽に味わいたいなら、精肉店の牛匠 上田では但馬牛コロッケや串を持ち帰りで買えます。少し先の但馬牛デリカテッセンの肉まんも、食べ歩きにぴったりです。"]}},
+
+{ sid:"s3", pins:["jizo"], bath:"jizo",
+  en:{t:"Jizo-yu", sub:"Stand across from the entrance so you can see the whole building.",
+    say:["This is Jizo-yu, the first bath house on our walk. Look at its shape: it was designed to look like a Japanese lantern, welcoming travelers into town. The stone lantern in front of the entrance is its symbol.",
+      "Now look at the windows. They're hexagons, shaped like the basalt rock at Genbudo, a famous rock formation near here.",
+      "Do you see the little shrine by the entrance? It's for Jizo, a deity who protects travelers and children. The story goes that long ago, a Jizo statue came up out of the hot spring source right here, and that's how the bath got its name: Jizo's bath.",
+      "Because of Jizo, the water here is said to protect children and families, and it's the most family-friendly bath in town.",
+      "Next, we turn onto the main street, the most famous view in Kinosaki."]},
+  ja:{t:"地蔵湯", sub:"入口の向かい側に立つと、建物全体がよく見えます。",
+    say:["こちらが最初の外湯、地蔵湯です。建物の形を見てください。旅人を町に迎える灯籠の形をイメージして設計されました。入口の前の石灯籠が、この外湯のシンボルです。",
+      "窓にも注目してください。六角形になっていて、近くの玄武洞の玄武岩の形を表しています。",
+      "入口の横の小さなお堂は、旅人と子どもを守るお地蔵さまのものです。昔、この源泉からお地蔵さまが湧き出たという言い伝えがあり、それが「地蔵湯」の名前の由来です。",
+      "お地蔵さまにちなんで、ここのお湯は子どもや家族を守ると言われ、町で一番ファミリー向けの外湯です。",
+      "次は、城崎で一番有名な景色、大通りへ向かいます。"]}},
+
+{ sid:"s4", pins:["yana","cree","fbya"], bath:"yana",
+  en:{t:"The canal and Yanagi-yu", sub:"Walk west along the willow-lined canal to the stone bridge beside Yanagi-yu.",
+    say:["In 1925, a big earthquake destroyed almost all of Kinosaki. Afterward, everyone in town worked together to rebuild it and bring back its traditional charm. That's why the town looks the way it does today.",
+      "Notice that the buildings on the main road are no more than three stories tall. That rule protects the landscape. Most businesses here are small, family-run ryokans and shops, about 74 ryokans in all.",
+      "The stone bridge here, with the willows and the canal, is one of the best photo spots in town. Take your time.",
+      "This small bath house is Yanagi-yu, named after the willow trees. Yanagi means willow. It's the smallest bath house in town, and people say it's the hottest, though every bath is kept at about 41 degrees Celsius. The high ceiling and cypress wood make it feel hotter. It's said to be good for fertility and childbirth.",
+      "Here's a little secret: take the lane on the left side of Yanagi-yu, and you'll find a tiny foot bath at its back entrance."]},
+  ja:{t:"川沿いの道と柳湯", sub:"柳並木の川沿いを西へ歩き、柳湯の横の石橋まで進みます。",
+    say:["1925年、大きな地震で城崎の町はほぼすべて焼けてしまいました。その後、町の人たちが力を合わせて、昔ながらの温泉街の姿を取り戻しました。今の町並みはそのおかげです。",
+      "大通りの建物が3階建てまでに抑えられていることに気づきましたか。景観を守るための決まりです。町のお店のほとんどは家族経営で、旅館は約74軒あります。",
+      "柳と川と石橋が並ぶこの場所は、町で一番の写真スポットのひとつです。ゆっくり撮影してください。",
+      "この小さな外湯が柳湯です。「柳」の名前の通り、柳の木にちなんでいます。町で一番小さく、一番熱いと言われますが、実はどの外湯も約41度に保たれています。高い天井とヒノキの香りで熱く感じるのです。子宝・安産のご利益があると言われています。",
+      "ちょっとした秘密です。柳湯の左側の路地を入ると、裏口に小さな足湯があります。"]}},
+
+{ sid:"s5", pins:["ichi","fbic"], bath:"ichi",
+  en:{t:"Ichino-yu", sub:"In front of the long cream building with the curved entrance roof.",
+    say:["This is Ichino-yu. Does the building remind you of anything? It was designed to look like a kabuki theater.",
+      "In 1734, a famous doctor named Kagawa Shutoku visited and said this was the best hot spring bath in all of Japan, because of its healing effects. Ichi means number one, so the name stuck. Inside, there's an unusual open-air cave bath.",
+      "Ichino-yu is said to bring success in your studies and safety while driving. After the 1925 earthquake, it was one of the few buildings rebuilt in concrete, so it could act as a firebreak for the town.",
+      "Across the street, by the bridge, is a hot spring drinking fountain. All seven bath houses use the same water, rich in sodium, calcium, and chloride. Try a sip if you like. Fair warning: it's salty!",
+      "Next to Ichino-yu is a free foot bath, open from 7 in the morning until 11 at night, with a restroom right beside it."]},
+  ja:{t:"一の湯", sub:"曲線の屋根の入口がある、クリーム色の長い建物の前です。",
+    say:["こちらが一の湯です。建物を見て、何かに似ていると思いませんか。歌舞伎の芝居小屋をイメージして造られました。",
+      "1734年、名医の香川修徳がここを訪れ、その効能から「日本一の湯」と称えました。それが「一の湯」の名前の由来です。中には珍しい洞窟風呂があります。",
+      "一の湯は、合格祈願と交通安全のご利益があると言われています。1925年の地震の後、町の防火帯になるよう、数少ないコンクリート造りで再建された建物のひとつです。",
+      "通りの向かい、橋のたもとには飲泉場があります。7つの外湯はすべて同じ源泉を使っていて、ナトリウム、カルシウム、塩化物を多く含みます。よければ少し飲んでみてください。ちなみに、しょっぱいです。",
+      "一の湯の隣には無料の足湯があり、朝7時から夜11時まで利用できます。すぐ横にトイレもあります。"]}},
+
+{ sid:"s6", pins:["mina","furu"],
+  en:{t:"Yunosato Street shops", sub:"Walk west from Ichino-yu along the shopping street.",
+    say:["This is the best street for souvenirs. Minatoya, right next to Ichino-yu, is a long-running sweets shop with local Japanese sweets, some only sold in certain seasons.",
+      "A little further on, Furuya has original and very cute Kinosaki goods, a good place to pick up gifts.",
+      "One tip: most shops close around 5 pm so people can go back to their ryokan for dinner. Many open again around 7 and stay open until about 9. So after dinner, put on your yukata and come back out. There are retro arcades with old-style games, and they're a lot of fun to play in a yukata."]},
+  ja:{t:"湯の里通りのお店", sub:"一の湯から西へ、商店街を歩きます。",
+    say:["ここはお土産選びに一番の通りです。一の湯のすぐ隣のみなとやは老舗のお菓子屋さんで、季節限定のものもある地元の和菓子が並びます。",
+      "少し先のふるやには、オリジナルのかわいい城崎グッズがあり、プレゼント選びにおすすめです。",
+      "ひとつアドバイスです。多くのお店は夕方5時ごろにいったん閉まり、お客さんは旅館で夕食をとります。夜7時ごろにまた開き、9時ごろまで営業する店が多いです。夕食の後は浴衣で町に出てみてください。昔ながらのゲームがある射的やレトロな遊技場もあり、浴衣で遊ぶととても楽しいです。"]}},
+
+{ sid:"s7", pins:["gosho","iroha"], bath:"gosho",
+  en:{t:"Goshono-yu and IROHA", sub:"In front of the long open colonnade with the tall gate roof in the middle.",
+    say:["This is Goshono-yu, the most popular bath house in town. It was modeled after the Kyoto Imperial Palace. Walk under the colonnade and you'll see the pond and the stone steps leading up to the entrance.",
+      "Goshono-yu has a large open-air bath with a beautiful waterfall. It's said to bring luck in love and protection against fire.",
+      "The building just to the left of Goshono-yu, as you face it, is IROHA. It rents colorful yukata in lots of patterns, and the staff will help you put one on. If you'd like something bright for photos, this is the place."]},
+  ja:{t:"御所の湯といろは", sub:"中央に門のような屋根がある、長い回廊の前です。",
+    say:["こちらは町で一番人気の外湯、御所の湯です。京都御所をモデルに造られました。回廊の下に入ると、池とその先の入口へ続く石段が見えます。",
+      "御所の湯には、美しい滝のある大きな露天風呂があります。縁結びと火除けのご利益があると言われています。",
+      "御所の湯に向かって左隣の建物は、浴衣レンタルのいろはです。色とりどりの柄の浴衣を借りられ、着付けも手伝ってもらえます。写真映えする浴衣を着たいなら、ここがおすすめです。"]}},
+
+{ sid:"s8", pins:["kami"],
+  en:{t:"Kiyamachi-koji and straw craft", sub:"Outside Kamiya Mingei, where you can see straw craft in the window.",
+    say:["This is Kamiya Mingei, and this delicate work is straw craft, called mugiwara zaiku. It began here in Kinosaki around 1720.",
+      "Artisans take wheat straw, dye it, flatten it, and cut it into tiny pieces. Then they glue the pieces onto boxes, rings, bells, and other objects to make these patterns. The shine you see is the natural gloss of the straw catching the light.",
+      "Here's the amazing part: today there are only four artisans in all of Japan who can make this craft, and all four live in Kinosaki. Mr. Kamiya, who runs this shop, is the third generation of his family to do it.",
+      "Nearby, Kiyamachi-koji is a small lane of shops styled like the approach to a shrine, in front of Shisho Shrine."]},
+  ja:{t:"木屋町小路と麦わら細工", sub:"かみや民芸店の前。ショーウィンドウに麦わら細工が見えます。",
+    say:["こちらはかみや民芸店。この繊細な工芸品は麦わら細工といい、1720年ごろに城崎で始まりました。",
+      "職人が麦わらを染めて平らにのばし、細かく切って、箱や指輪、鈴などに貼り付けて模様を作ります。光って見えるのは、麦わらそのものの自然なつやです。",
+      "驚くことに、今この技術を持つ職人は日本で4人しかおらず、4人とも城崎に住んでいます。このお店のご主人の神谷さんは、家業を継いで3代目です。",
+      "近くの木屋町小路は、四所神社の前にある、参道をイメージした小さなお店の並ぶ小路です。"]}},
+
+{ sid:"s9", pins:["manda"], bath:"manda",
+  en:{t:"Mandara-yu: the first hot spring", sub:"In front of Mandara-yu, the cream building with green-edged roofs.",
+    say:["This is the most important legend in Kinosaki.",
+      "About 1,300 years ago, a Buddhist monk named Dochi Shonin came to Kinosaki. One day he received an oracle from a god, telling him to pray for 1,000 days to bring happiness to the people of the town. So he prayed, day after day, for almost three years. And when he finished, hot spring water burst out of the ground, right where Mandara-yu stands today. This was the very first hot spring in Kinosaki.",
+      "Because of that, people say the water here can grant your dearest wish. But there's a catch: only one wish, the most important wish of your whole life. So choose carefully!",
+      "In the old days, you couldn't just walk into the baths. First you climbed up to Onsenji temple, on the mountain behind you, to pray and thank Dochi Shonin. You can still visit it by ropeway."]},
+  ja:{t:"まんだら湯：最初の温泉", sub:"緑のふちどりの屋根の、クリーム色の建物の前です。",
+    say:["ここは、城崎で一番大切な伝説の場所です。",
+      "約1300年前、道智上人というお坊さんが城崎にやって来ました。ある日、神さまから「町の人々の幸せのために千日間祈りなさい」というお告げを受け、約3年間、毎日祈り続けました。そして祈りを終えたとき、ちょうど今のまんだら湯の場所から温泉が湧き出しました。これが城崎で最初の温泉です。",
+      "そのため、ここのお湯は一番の願いをかなえてくれると言われています。ただし、かなうのは一生に一度の、一番大切な願いひとつだけ。よく考えて選んでください。",
+      "昔は、すぐにお風呂に入ることはできませんでした。まず後ろの山の温泉寺にお参りし、道智上人に感謝してから入浴したそうです。温泉寺には今もロープウェイで行けます。"]}},
+
+{ sid:"s10", pins:["moto","fbmo","kono"], bath:"kono",
+  en:{t:"Motoyu, onsen eggs, and Kono-yu", sub:"The little square by the ropeway, with the foot bath and the fenced egg basin.",
+    say:["This is Motoyu, the hot spring source. The water comes out at about 81 degrees Celsius, so be careful if you touch it.",
+      "In the basin here you can make onsen tamago, hot spring eggs. Put the eggs in a net, lower them into the water, and wait about 11 minutes for soft-boiled eggs. The shop nearby sells eggs, and there's a free foot bath right next to it, perfect for resting your feet.",
+      "The last bath house is Kono-yu. Kou means stork. The legend says this hot spring was found when people saw an oriental white stork healing its wounds in the water. Kono-yu is said to bring a happy marriage and a long life.",
+      "The oriental white stork is the symbol of Toyooka. By 1971, wild storks had disappeared from Japan. People here changed how they farm so the rice fields could support storks again, bred them, and released them. Today there are about 300 storks flying in Japan.",
+      "The ropeway goes up Mt. Daishi, with a beautiful view from the top. Halfway up you can stop at Onsenji, the temple from the Dochi Shonin story."]},
+  ja:{t:"元湯、温泉たまご、鴻の湯", sub:"ロープウェイ近くの小さな広場。足湯と、柵で囲まれた温泉たまごの湯つぼがあります。",
+    say:["ここは元湯、温泉の源泉です。お湯は約81度で湧き出ているので、触るときは気をつけてください。",
+      "この湯つぼでは温泉たまごが作れます。たまごをネットに入れてお湯に沈め、約11分待つと半熟たまごの出来上がりです。たまごは近くのお店で買えます。隣には無料の足湯もあり、足を休めるのにぴったりです。",
+      "最後の外湯は鴻の湯です。「鴻」はコウノトリのこと。コウノトリが傷をいやしているのを見て、この温泉が見つかったという伝説があります。夫婦円満と不老長寿のご利益があると言われています。",
+      "コウノトリは豊岡のシンボルです。1971年、野生のコウノトリは日本から姿を消しました。豊岡の人々は、コウノトリが暮らせるように田んぼの農法を変え、人工繁殖して野生に戻しました。今では約300羽が日本の空を飛んでいます。",
+      "ロープウェイは大師山の山頂まで上がり、頂上からの眺めは格別です。途中で、道智上人の伝説の温泉寺にも立ち寄れます。"]}},
+
+{ sid:"wrap", pins:["moto"],
+  en:{t:"Tips for tonight", sub:"End of the walk. Find a quiet spot near the ropeway or the foot bath.",
+    say:["That's the end of the tour. Here are a few tips for tonight.",
+      "{baths}",
+      "If you're staying at a ryokan, ask at check-in for your yumepa, a pass to all the public bath houses that you can use as many times as you like. On a day trip, you can buy a day pass at any bath house.",
+      "Before heading out, check the Bath House Crowd Status on the Visit Kinosaki website to see how busy each bath is.",
+      "Thank you for walking with us. Enjoy your evening in Kinosaki, and have a great soak!"]},
+  ja:{t:"今夜のためのヒント", sub:"ツアーはここで終わりです。ロープウェイか足湯の近くの静かな場所でどうぞ。",
+    say:["これでツアーは終わりです。今夜のためのヒントをいくつかご紹介します。",
+      "{baths}",
+      "旅館に泊まる方は、チェックインのときに「ゆめぱ」をもらいましょう。外湯すべてに何度でも入れるパスです。日帰りの方は、どの外湯でも1日券を買えます。",
+      "出かける前に、Visit Kinosakiのウェブサイトで外湯の混雑状況を確認すると便利です。",
+      "ご参加ありがとうございました。城崎の夜を楽しんで、ゆっくり温泉につかってください。"]}}
+];
+const VBATHJ={sato:"さとの湯",jizo:"地蔵湯",yana:"柳湯",ichi:"一の湯",gosho:"御所の湯",manda:"まんだら湯",kono:"鴻の湯"};
+
+// ---- App mode: Guide training or Self-guided tour ----
+Object.assign(JA,{"App mode":"アプリのモード","Guide training":"ガイド研修","Self-guided tour":"セルフガイドツアー"});
+const VL=k=>({en:{start:"Start the tour",guide:"Guide training",guideD:"For new guides: the full tour script, cues, timing, practice with read-aloud, and the 3D route.",
+  visit:"Self-guided tour",visitD:"For visitors: an audio guide that tells the story at each stop, follows your location, and shows the route in 2D and 3D.",
+  choose:"How will you use this app?",later:"You can switch anytime in Settings.",stop:"Stop",of:"of",play:"Play",pause:"Pause",prev:"Back",next:"Next",
+  follow:"Follow my location",auto:"Read aloud when I arrive",gpsOff:"Location is off. Tap Follow my location to have the guide move with you.",
+  gpsWait:"Finding your location…",gpsDeny:"Location isn't available. You can still tap Next at each stop.",here:"You're here.",
+  toward:(m,dir,n)=>`${m} to ${n}, head ${dir}.`,map3d:"3D view",stops:"Stops",mode:"App mode",openNow:c=>`Open now, until ${c}:00`,
+  opensAt:(o)=>`Opens at ${o}:00 today`,closed:"Closed today (weekly day off)",reno:"Closed for renovation",done:"Last entry has passed for today",
+  baths:(open,shut)=>`Bath houses open today: ${open||"none"}.${shut?` Closed today: ${shut}.`:""} Most stay open until 11 pm, with last entry at 10:30.`,
+  crabIn:"And it's crab season right now, so this whole street is full of fresh crab.",crabOut:"",lang:"日本語",finish:"Finish"},
+ ja:{start:"ツアーを始める",guide:"ガイド研修",guideD:"新人ガイド向け：ツアー台本、キュー、時間配分、読み上げ練習、3Dルート。",
+  visit:"セルフガイドツアー",visitD:"観光客向け：各スポットで解説を読み上げ、現在地に合わせて進み、2Dと3Dでルートを表示する音声ガイド。",
+  choose:"このアプリの使い方を選んでください",later:"設定からいつでも切り替えられます。",stop:"スポット",of:"/",play:"再生",pause:"一時停止",prev:"戻る",next:"次へ",
+  follow:"現在地に合わせて進む",auto:"到着したら自動で読み上げ",gpsOff:"位置情報はオフです。「現在地に合わせて進む」を押すと、歩く場所に合わせてガイドが進みます。",
+  gpsWait:"現在地を確認しています…",gpsDeny:"位置情報が使えません。各スポットで「次へ」を押して進んでください。",here:"現在地はこのスポットです。",
+  toward:(m,dir,n)=>`${n}まで${m}、${dir}へ進んでください。`,map3d:"3D表示",stops:"スポット一覧",mode:"アプリのモード",openNow:c=>`営業中（${c}:00まで）`,
+  opensAt:(o)=>`本日は${o}:00から営業`,closed:"本日定休日",reno:"改装のため休館中",done:"本日の受付は終了しました",
+  baths:(open,shut)=>`今日営業している外湯：${open||"なし"}。${shut?`本日お休み：${shut}。`:""}多くの外湯は夜11時まで（最終受付10時半）です。`,
+  crabIn:"今はちょうどカニの季節なので、通りには新鮮なカニがたくさん並んでいます。",crabOut:"",lang:"English",finish:"終了"}})[LANG==="ja"?"ja":"en"][k];
+let APP=store("kt_app"), vIdx=Math.min(VTOUR.length-1,Math.max(0,parseInt(store("kt_vidx")||"0",10)||0));
+let vPlaying=false, vPara=-1, gpsId=null, vAuto=store("kt_vauto")!=="0", vPos=null;
+function vNow(){ return new Date(); }
+function vResolve(s){ const d=vNow(), ja=LANG==="ja";
+  if(s.includes("{crab}")) s=ja? s.replace("{crab}", inCrab(d)?VL("crabIn"):"") : s.replace("{crab}", inCrab(d)?" "+VL("crabIn")+" ":" ").replace(/\s+/g," ");
+  if(s.includes("{baths}")){ const open=[],shut=[]; BATH_ORDER.forEach(k=>{ const st=bathState(k,d).st, n=ja?VBATHJ[k]:BATHS[k].n; (st==="off"||st==="reno"?shut:open).push(n); });
+    s=VL("baths")(ja?open.join("、"):listJoin(open), ja?shut.join("、"):listJoin(shut)); }
+  return s; }
+function vStatus(k){ if(!k) return ""; const s=bathState(k,vNow()), b=BATHS[k];
+  const txt= s.st==="open"?VL("openNow")(b.c): s.st==="later"?VL("opensAt")(b.o): s.st==="off"?VL("closed"): s.st==="reno"?VL("reno"):VL("done");
+  const cls= s.st==="open"?"ok":s.st==="later"?"soon":"no";
+  return `<span class="vchip ${cls}">${esc((LANG==="ja"?VBATHJ[k]:b.n)+" · "+txt)}</span>`; }
+function vText(){ return VTOUR[vIdx][LANG==="ja"?"ja":"en"]; }
+function vRender(){
+  const v=VTOUR[vIdx], t=vText(), el=document.getElementById("vis");
+  el.querySelector("#vCount").textContent=`${VL("stop")} ${vIdx+1} ${VL("of")} ${VTOUR.length}`;
+  el.querySelector("#vTitle").textContent=t.t; el.querySelector("#vSub").textContent=t.sub;
+  el.querySelector("#vStat").innerHTML=vStatus(v.bath);
+  el.querySelector("#vSay").innerHTML=t.say.map((p,i)=>`<p data-i="${i}"${i===vPara?' class="on"':""}>${esc(vResolve(p))}</p>`).join("");
+  el.querySelector("#vMap").innerHTML=mapHTML(v.sid)||"";
+  el.querySelector("#vPrev").disabled=vIdx===0; el.querySelector("#vNext").textContent=vIdx===VTOUR.length-1?VL("finish"):VL("next");
+  el.querySelector("#vPlay").innerHTML=(vPlaying?ICON.pause:ICON.play)+`<span>${vPlaying?VL("pause"):VL("play")}</span>`;
+  el.querySelector("#vDots").innerHTML=VTOUR.map((_,i)=>`<button class="vdot${i===vIdx?" on":i<vIdx?" past":""}" data-v="${i}" aria-label="${VL("stop")} ${i+1}"></button>`).join("");
+  vGpsLine(); store("kt_vidx",String(vIdx)); }
+// narration: one paragraph at a time, highlighted as it plays, in the chosen language
+function vVoice(){ if(!synth) return null; const vs=synth.getVoices(); if(LANG==="ja") return vs.find(v=>/^ja/i.test(v.lang)&&/Kyoko|O-ren|Google|Nanami|Haruka/i.test(v.name))||vs.find(v=>/^ja/i.test(v.lang))||null; return voice; }
+function vStop(){ vPlaying=false; vPara=-1; stopSpeech(); document.querySelectorAll("#vSay p.on").forEach(p=>p.classList.remove("on")); const b=document.getElementById("vPlay"); if(b) b.innerHTML=ICON.play+`<span>${VL("play")}</span>`; }
+function vPlay(from=0){ if(!synth){ return; } stopSpeech(); vPlaying=true; const tok=speakTok, paras=vText().say.map(vResolve), vv=vVoice();
+  const sayP=i=>{ if(tok!==speakTok) return; if(i>=paras.length){ vStop(); return; } vPara=i;
+    document.querySelectorAll("#vSay p").forEach(p=>p.classList.toggle("on",+p.dataset.i===i)); const cur=document.querySelector(`#vSay p[data-i="${i}"]`); if(cur) cur.scrollIntoView({block:"nearest",behavior:"smooth"});
+    const u=new SpeechSynthesisUtterance(paras[i].replace(/°C/g,LANG==="ja"?"度":" degrees Celsius")); u.lang=LANG==="ja"?"ja-JP":"en-US"; if(vv) u.voice=vv; u.rate=rate*(LANG==="ja"?1.05:1);
+    u.onend=()=>{ if(tok!==speakTok) return; setTimeout(()=>sayP(i+1),550); }; u.onerror=()=>{ if(tok===speakTok) vStop(); }; try{ synth.speak(u); }catch(e){ vStop(); } };
+  document.getElementById("vPlay").innerHTML=ICON.pause+`<span>${VL("pause")}</span>`; setTimeout(()=>sayP(from),60); }
+function vGo(i,play){ if(i<0||i>=VTOUR.length) return; vStop(); vIdx=i; vRender(); document.getElementById("vis").scrollTo({top:0}); if(play) vPlay(0); }
+// location: distance and direction to the next stop, and auto-advance when you arrive
+function vDist(a,b){ const R=6371000, r=x=>x*Math.PI/180, dLa=r(b.lat-a.lat), dLo=r(b.lng-a.lng); const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function vBear(a,b){ const r=x=>x*Math.PI/180, y=Math.sin(r(b.lng-a.lng))*Math.cos(r(b.lat)), x=Math.cos(r(a.lat))*Math.sin(r(b.lat))-Math.sin(r(a.lat))*Math.cos(r(b.lat))*Math.cos(r(b.lng-a.lng)); return (Math.atan2(y,x)*180/Math.PI+360)%360; }
+const VDIR=["north","northeast","east","southeast","south","southwest","west","northwest"];
+function vTargetIdx(){ return vIdx; }
+function vGpsLine(){ const el=document.getElementById("vGps"); if(!el) return;
+  if(gpsId===null){ el.textContent=VL("gpsOff"); return; } if(!vPos){ el.textContent=vPos===false?VL("gpsDeny"):VL("gpsWait"); return; }
+  const v=VTOUR[vIdx], p=pin(v.pins[0]); const d=vDist(vPos,p); if(d<40){ el.textContent=VL("here"); return; }
+  const dirW=VDIR[Math.round(vBear(vPos,p)/45)%8], dir=LANG==="ja"?DIRJ[dirW]:dirW, m=d>950?(d/1000).toFixed(1)+" km":Math.round(d/10)*10+" m";
+  el.textContent=VL("toward")(m,dir,vText().t); }
+function vOnPos(pos){ vPos={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  // arriving at the next stop moves the guide forward (and reads it aloud if that's on)
+  for(let j=vIdx+1;j<Math.min(VTOUR.length,vIdx+3);j++){ const p=pin(VTOUR[j].pins[0]); if(vDist(vPos,p)<35){ vGo(j,vAuto); if(navigator.vibrate) navigator.vibrate(120); return; } }
+  vGpsLine(); }
+function vFollow(on){ const b=document.getElementById("vFollow");
+  if(on&&navigator.geolocation){ vPos=null; gpsId=navigator.geolocation.watchPosition(vOnPos,()=>{ vPos=false; vGpsLine(); },{enableHighAccuracy:true,maximumAge:5000,timeout:20000}); }
+  else { if(gpsId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(gpsId); gpsId=null; vPos=null; }
+  b.setAttribute("aria-pressed",gpsId!==null); vGpsLine(); }
+function vOpen3d(){ vStop(); const m=(VTOUR[vIdx].sid||"").match(/^s(\d+)$/), h=m?"#stop-"+m[1]:"#overview", f=document.getElementById("f3d");
+  document.getElementById("v3d").hidden=false; if(!f.src) f.src="3d.html"+h; else { try{ f.contentWindow.location.hash=h; }catch(e){ f.src="3d.html"+h; } } }
+function setApp(m){ APP=m; store("kt_app",m); document.documentElement.classList.toggle("visitor",m==="visit"); document.getElementById("pick").hidden=true;
+  document.getElementById("vis").hidden=m!=="visit"; document.querySelectorAll("#setApp .chipbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.app===m));
+  if(m==="visit"){ stopSpeech(); vRender(); } else { vStop(); vFollow(false); } }
+(function initApp(){
+  const pk=document.getElementById("pick"), vi=document.getElementById("vis");
+  pk.querySelector("#pkQ").textContent=VL("choose"); pk.querySelector("#pkLater").textContent=VL("later");
+  pk.querySelector("#pkGuide b").textContent=VL("guide"); pk.querySelector("#pkGuide span").textContent=VL("guideD");
+  pk.querySelector("#pkVisit b").textContent=VL("visit"); pk.querySelector("#pkVisit span").textContent=VL("visitD");
+  pk.querySelector("#pkLang").textContent=VL("lang"); vi.querySelector("#vLang").textContent=VL("lang");
+  vi.querySelector("#vFollow span").textContent=VL("follow"); vi.querySelector("#vAuto span").textContent=VL("auto"); vi.querySelector("#v3dBtn span").textContent=VL("map3d");
+  vi.querySelector("#vPrev").textContent=VL("prev"); vi.querySelector("#vAuto").setAttribute("aria-pressed",vAuto);
+  const flip=()=>{ store("kt_lang",LANG==="ja"?"en":"ja"); location.reload(); };
+  pk.querySelector("#pkLang").onclick=flip; vi.querySelector("#vLang").onclick=flip;
+  pk.querySelector("#pkGuide").onclick=()=>setApp("guide"); pk.querySelector("#pkVisit").onclick=()=>setApp("visit");
+  vi.querySelector("#vPlay").onclick=()=>vPlaying?vStop():vPlay(Math.max(0,vPara));
+  vi.querySelector("#vPrev").onclick=()=>vGo(vIdx-1,false); vi.querySelector("#vNext").onclick=()=>{ if(vIdx===VTOUR.length-1){ vStop(); vFollow(false); vGo(0,false); } else vGo(vIdx+1,vPlaying); };
+  vi.querySelector("#vDots").onclick=e=>{ const b=e.target.closest(".vdot"); if(b) vGo(+b.dataset.v,false); };
+  vi.querySelector("#vSay").onclick=e=>{ const p=e.target.closest("p"); if(p) vPlay(+p.dataset.i); };
+  vi.querySelector("#vFollow").onclick=()=>vFollow(gpsId===null); vi.querySelector("#vAuto").onclick=e=>{ vAuto=!vAuto; store("kt_vauto",vAuto?"1":"0"); e.currentTarget.setAttribute("aria-pressed",vAuto); };
+  vi.querySelector("#v3dBtn").onclick=vOpen3d; vi.querySelector("#vSet").onclick=()=>document.getElementById("openSet").click();
+  vi.querySelector("#vMap").addEventListener("click",e=>{ if(e.target.closest(".map3d")){ e.stopPropagation(); vOpen3d(); } },true);
+  document.querySelectorAll("#setApp .chipbtn").forEach(b=>b.onclick=()=>{ setApp(b.dataset.app); document.getElementById("closeSet").click(); });
+  if(APP==="guide"||APP==="visit") setApp(APP); else pk.hidden=false;
+})();
+
 if(LANG==="ja") startJA();
 </script>
 
