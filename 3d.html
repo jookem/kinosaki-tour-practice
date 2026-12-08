@@ -338,7 +338,9 @@ const LANDMARK={
     // the short building: the whole footprint at a low two floors, tiled hip roof
     bldg(p,0,5.6,"upPlaster","grBath","hip",{...o,key:"roof"},2.4,true);
     // the tall lantern-shaped tower stands at the east end of the front
-    const e=Math.sign(F.P(1,0)[0]-F.P(0,0)[0])||1, ac=e*(F.W-side/2);
+    // the tower stands on the left as you face the entrance from the street; the short building is to its right
+    const n=[F.P(0,1)[0]-F.P(0,0)[0],F.P(0,1)[1]-F.P(0,0)[1]], A=[F.P(1,0)[0]-F.P(0,0)[0],F.P(1,0)[1]-F.P(0,0)[1]];
+    const sl=Math.sign(A[0]*n[1]-A[1]*n[0])||1, ac=sl*(F.W-side/2);
     const tw=rectM(F,ac-side/2,ac+side/2,F.D-dep,F.D+0.3); wallsBF(tw,-3,13.6,"jizo",side/3,13.6/4); capTop(tw,13.6);
     const [lx,lz]=F.loc(ac,F.D+0.3-dep/2); const r1=hipRoof(side/2,dep/2,2.2,1.6); if(F.rot===0) r1.rotateY(Math.PI/2); r1.translate(lx,0,lz); add("copper",place(r1,o,13.6));
     const cu=boxG(3.4,1.8,3.4,lx,0,lz); add("cream",place(cu,o,15.2)); const r2=hipRoof(1.7,1.7,1.5,0.7); r2.translate(lx,0,lz); add("copper",place(r2,o,17)); finial(o,lx,lz,18.4);
