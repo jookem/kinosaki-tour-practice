@@ -1,5 +1,5 @@
 // Saves the app on the phone so it works offline during the tour.
-const CACHE = "kinosaki-tour-v8";
+const CACHE = "kinosaki-tour-v9";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "silence.wav", "3d.html", "three.min.js", "OrbitControls.js", "BufferGeometryUtils.js", "img/s04_1.jpg", "img/s04_2.jpg", "img/s05_1.jpg", "img/s05_2.jpg", "img/s06_1.jpg", "img/s07_1.jpg", "img/s08_1.jpg", "img/s08_2.jpg", "img/s09_1.jpg", "img/s10_1.jpg", "img/s10_2.jpg", "img/s11_1.jpg", "img/s12_2.jpg", "img/s13_1.jpg", "img/s14_1.jpg", "img/s14_2.jpg"];
 
 self.addEventListener("install", e => {
