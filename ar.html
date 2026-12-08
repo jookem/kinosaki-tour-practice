@@ -5,124 +5,191 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
 video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 12px;z-index:3}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:3}
+#ui>*{pointer-events:auto}
+.top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 12px}
 .btn{background:rgba(29,36,34,.82);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;backdrop-filter:blur(6px)}
-.btn.on{background:#3F6E43}
+.btn.on{background:#3F6E43}.btn.hot{background:#B36414;border-color:#B36414}
 .stat{flex:1;font-size:12px;line-height:1.35;text-shadow:0 1px 3px #000;text-align:right}
-.next{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:3;background:rgba(29,36,34,.86);border-radius:16px;padding:12px 14px;backdrop-filter:blur(6px)}
-.next b{font-size:17px;display:block}.next span{font-size:14px;opacity:.9}
-.card{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 98px);z-index:4;background:#fff;color:#1D2422;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.stat .ok{color:#9be59b}.stat .warn{color:#ffd28a}
+.cross{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none}
+.cross::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:#f08a24;border-radius:50%}
+.sheet{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);background:rgba(29,36,34,.9);border-radius:18px;padding:12px 14px;backdrop-filter:blur(8px)}
+.sheet h3{margin:0 0 6px;font-size:15px}.sheet p{margin:0 0 8px;font-size:13px;opacity:.9;line-height:1.45}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.chips .btn{font-size:13px;padding:7px 11px}
+.next b{font-size:16px;display:block}.next span{font-size:13px;opacity:.9}
+.card{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);background:#fff;color:#1D2422;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .card b{font-size:18px;display:block;margin-bottom:2px}.card .row{display:flex;gap:8px;margin-top:10px}.card .btn{background:#3F6E43;border:0}.card .btn.g{background:#E1EBDF;color:#3F6E43}
 .gate{position:fixed;inset:0;z-index:5;background:#1D2422;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;line-height:1.6}
 .gate h1{font-size:24px;margin:0 0 8px;font-family:"Shippori Mincho","Hiragino Mincho ProN",serif}.gate p{opacity:.88;max-width:420px;margin:0 0 18px}
-.gate .btn{font-size:17px;padding:13px 26px;background:#3F6E43;border:0}
-.hint{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;background:rgba(29,36,34,.82);padding:10px 14px;border-radius:12px;font-size:14px;text-align:center;max-width:80%;pointer-events:none;transition:opacity .4s}
+.gate .btn{font-size:17px;padding:13px 26px;background:#3F6E43;border:0}.gate .mode{font-size:12px;opacity:.7;margin-top:14px}
+.hint{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);background:rgba(29,36,34,.85);padding:10px 14px;border-radius:12px;font-size:14px;text-align:center;max-width:80%;pointer-events:none}
 [hidden]{display:none!important}
 </style></head>
 <body>
 <video id="vid" playsinline muted autoplay></video>
 <canvas id="c"></canvas>
-<div class="top"><button class="btn" id="back">‹ Back</button><button class="btn" id="cal">Align</button><div class="stat" id="stat"></div></div>
-<div class="hint" id="hint" hidden></div>
-<div class="next" id="next" hidden><b id="nT"></b><span id="nD"></span></div>
-<div class="card" id="card" hidden><b id="cT"></b><span id="cD"></span><div class="row"><button class="btn" id="cGo">Open this stop</button><button class="btn g" id="cX">Close</button></div></div>
-<div class="gate" id="gate"><h1 id="gT">Kinosaki AR</h1><p id="gP"></p><button class="btn" id="go">Start AR</button><p id="gErr" style="margin-top:16px;color:#F5C8A0"></p></div>
+<div id="ui">
+  <div class="top"><button class="btn" id="back">‹ Back</button><button class="btn" id="alignBtn">Align</button><div class="stat" id="stat"></div></div>
+  <div class="cross" id="cross" hidden></div>
+  <div class="hint" id="hint" hidden></div>
+  <div class="card" id="card" hidden><b id="cT"></b><span id="cD"></span><div class="row"><button class="btn" id="cGo">Open this stop</button><button class="btn g" id="cX">Close</button></div></div>
+  <div class="sheet" id="alignSheet" hidden>
+    <h3 id="a1T"></h3><div class="chips" id="hereChips"></div>
+    <h3 id="a2T"></h3><p id="a2P"></p><div class="chips" id="lmChips"></div>
+    <div class="chips"><button class="btn" id="aDone"></button></div>
+  </div>
+  <div class="sheet next" id="next" hidden><b id="nT"></b><span id="nD"></span></div>
+</div>
+<div class="gate" id="gate"><h1 id="gT">Kinosaki AR</h1><p id="gP"></p><button class="btn" id="go">Start AR</button><div class="mode" id="gMode"></div><p id="gErr" style="margin-top:16px;color:#F5C8A0"></p></div>
 <script src="three.min.js"></script>
 <script>
 const DATA={"pois":[{"k":"sta","c":"1a","en":"Station square","ja":"駅前広場","lat":35.6237606,"lng":134.8136714,"t":"stop"},{"k":"sato","c":"1b","en":"Satono-yu","ja":"さとの湯","lat":35.6243057,"lng":134.8134918,"t":"bath"},{"k":"oke","c":"2a","en":"Okesho","ja":"おけしょう鮮魚","lat":35.6251304,"lng":134.8126564,"t":"stop"},{"k":"mik","c":"2b","en":"Mikuni Dining","ja":"Mikuni Dining","lat":35.625295,"lng":134.812875,"t":"stop"},{"k":"ueda","c":"2b","en":"Gyusho Ueda","ja":"牛匠 上田","lat":35.6253175,"lng":134.812701,"t":"stop"},{"k":"deli","c":"2c","en":"Tajima Beef Deli","ja":"但馬牛デリカテッセン","lat":35.6259256,"lng":134.8127742,"t":"stop"},{"k":"jizo","c":"3","en":"Jizo-yu","ja":"地蔵湯","lat":35.6267329,"lng":134.8126665,"t":"bath"},{"k":"cree","c":"4a","en":"Creezan","ja":"Creezan","lat":35.6266095,"lng":134.8117409,"t":"stop"},{"k":"yana","c":"4c","en":"Yanagi-yu","ja":"柳湯","lat":35.6263381,"lng":134.8102833,"t":"bath"},{"k":"fbya","c":"4d","en":"Foot bath behind Yanagi-yu","ja":"柳湯裏の足湯","lat":35.6265196,"lng":134.810286,"t":"foot"},{"k":"fbic","c":"5b","en":"Ichino-yu foot bath","ja":"一の湯の足湯","lat":35.6261266,"lng":134.8098086,"t":"foot"},{"k":"ichi","c":"5","en":"Ichino-yu","ja":"一の湯","lat":35.6261765,"lng":134.8094851,"t":"bath"},{"k":"mina","c":"6a","en":"Minatoya","ja":"みなとや","lat":35.6261738,"lng":134.8091766,"t":"stop"},{"k":"furu","c":"6b","en":"Furuya","ja":"ふるや","lat":35.6260998,"lng":134.8086027,"t":"stop"},{"k":"gosho","c":"7a","en":"Goshono-yu","ja":"御所の湯","lat":35.6259467,"lng":134.8073683,"t":"bath"},{"k":"iroha","c":"7b","en":"IROHA","ja":"いろは","lat":35.6257381,"lng":134.8072951,"t":"stop"},{"k":"kami","c":"8","en":"Kamiya straw craft","ja":"かみや民芸店","lat":35.6254748,"lng":134.8080574,"t":"stop"},{"k":"manda","c":"9","en":"Mandara-yu","ja":"まんだら湯","lat":35.6244801,"lng":134.8057161,"t":"bath"},{"k":"moto","c":"10a","en":"Motoyu (source, eggs)","ja":"元湯（温泉たまご）","lat":35.6256658,"lng":134.804193,"t":"spring"},{"k":"fbmo","c":"10a","en":"Motoyu foot bath","ja":"元湯の足湯","lat":35.6256289,"lng":134.8041058,"t":"foot"},{"k":"kono","c":"10b","en":"Kono-yu","ja":"鴻の湯","lat":35.626154,"lng":134.8045278,"t":"bath"},{"k":"shisho","c":"","en":"Shisho Shrine","ja":"四所神社","lat":35.6260239,"lng":134.8075556,"t":"shrine"},{"k":"mitsu","c":"","en":"Mitsubashira Shrine","ja":"三柱神社","lat":35.6253966,"lng":134.8058158,"t":"shrine"},{"k":"atago","c":"","en":"Atago Shrine","ja":"愛宕神社","lat":35.6241978,"lng":134.808732,"t":"shrine"},{"k":"renjo","c":"","en":"Renjo-ji Temple","ja":"蓮成寺","lat":35.6258292,"lng":134.8070088,"t":"temple"},{"k":"bungei","c":"","en":"Literature Museum (KINOBUN)","ja":"城崎文芸館","lat":35.6251893,"lng":134.8107092,"t":"museum"},{"k":"mugi","c":"","en":"Straw Craft Museum","ja":"麦わら細工伝承館","lat":35.6255047,"lng":134.8087099,"t":"museum"},{"k":"shiga","c":"","en":"Shiga Naoya monument","ja":"志賀直哉文学碑","lat":35.6255047,"lng":134.810422,"t":"memorial"},{"k":"fount","c":"","en":"Hot spring fountain","ja":"飲泉場","lat":35.6259986,"lng":134.8094223,"t":"spring"},{"k":"tougen","c":"","en":"Togen spring","ja":"桃源水","lat":35.6267485,"lng":134.8101348,"t":"spring"},{"k":"rope","c":"","en":"Ropeway station","ja":"ロープウェイ山麓駅","lat":35.6252704,"lng":134.8035845,"t":"ropeway"},{"k":"onsenji","c":"","en":"Onsen-ji Temple","ja":"温泉寺","lat":35.6242429,"lng":134.8005137,"t":"temple"},{"k":"geta","c":"","en":"Geta display","ja":"下駄の展示","lat":35.6236751,"lng":134.8131173,"t":"spot"},{"k":"kiya","c":"","en":"Kiyamachi-koji","ja":"木屋町小路","lat":35.6255137,"lng":134.8079035,"t":"spot"}],"route":[[35.6237697,134.813537],[35.6237868,134.8134597],[35.6237995,134.8133603],[35.6238193,134.8132609],[35.6238824,134.8132443],[35.62395,134.8132774],[35.6239905,134.8133293],[35.6240446,134.8132299],[35.6240617,134.8132045],[35.624005,134.8131625],[35.6240113,134.8131261],[35.6240158,134.8130963],[35.6240185,134.8130664],[35.6240203,134.8130377],[35.6240203,134.8130057],[35.6240194,134.8129593],[35.6240563,134.8129383],[35.6240897,134.8129239],[35.6241149,134.8129151],[35.624123,134.8129129],[35.6241573,134.8129063],[35.6241978,134.8128996],[35.624434,134.8128687],[35.6248297,134.8128245],[35.6251992,134.8127792],[35.6258211,134.8126953],[35.6260131,134.8126699],[35.6261356,134.8126555],[35.6262366,134.8126423],[35.6263438,134.8126345],[35.6264151,134.8126246],[35.6264493,134.8126136],[35.6265566,134.8125793],[35.6265773,134.8125705],[35.6266449,134.812829],[35.6265773,134.8125705],[35.6265719,134.8125484],[35.6265629,134.8125086],[35.6265548,134.81247],[35.6265475,134.8124302],[35.6265403,134.8123915],[35.626534,134.8123518],[35.6265277,134.812312],[35.6265223,134.8122711],[35.6265178,134.8122314],[35.6265142,134.8121916],[35.6265106,134.8121507],[35.6265079,134.812111],[35.6265052,134.8120701],[35.6265061,134.8116912],[35.6265142,134.811045],[35.6265142,134.8110284],[35.6265151,134.8109809],[35.6265142,134.810929],[35.6265088,134.8108782],[35.6265016,134.8108274],[35.6264899,134.8107788],[35.6264763,134.8107302],[35.6264601,134.8106838],[35.626361,134.8104419],[35.6263592,134.8104375],[35.6261447,134.8100045],[35.6261302,134.8099691],[35.6261158,134.8099338],[35.6261023,134.8098984],[35.6260897,134.809862],[35.626078,134.8098255],[35.6260662,134.8097891],[35.6260563,134.8097515],[35.6260464,134.809714],[35.6260383,134.809672],[35.6260338,134.80963],[35.6260293,134.809588],[35.6260266,134.809545],[35.6260419,134.809524],[35.6260554,134.8095008],[35.6260653,134.8094754],[35.6260726,134.8094489],[35.6261411,134.809028],[35.6261429,134.8089949],[35.6261429,134.8089628],[35.6261411,134.8089308],[35.6261365,134.8088977],[35.6261302,134.8088667],[35.6261221,134.8088358],[35.6261095,134.808796],[35.6259662,134.8083299],[35.6257841,134.8077577],[35.6257607,134.8076848],[35.6252145,134.8079389],[35.625311,134.8081156],[35.6252145,134.8079389],[35.6251649,134.8078129],[35.6250658,134.8075589],[35.6249639,134.8071888],[35.6249342,134.8069447],[35.624909,134.8067161],[35.6248991,134.8066045],[35.6248945,134.8066056],[35.6248026,134.8066189],[35.6247792,134.8062102],[35.6247485,134.8059042],[35.6247215,134.8056523],[35.6246187,134.8056943],[35.6247215,134.8056523],[35.6247287,134.805649],[35.6248017,134.8056203],[35.6248125,134.8056159],[35.6250739,134.8054977],[35.6249585,134.8051431],[35.6249504,134.8050846],[35.6249531,134.8050481],[35.6249685,134.8050061],[35.6249937,134.804973],[35.6250234,134.8049443],[35.6250919,134.8048901],[35.6253767,134.8046891],[35.6255074,134.8045886],[35.6255101,134.8045521],[35.6255201,134.8044549],[35.6255219,134.804445],[35.6255444,134.8043102],[35.6255669,134.8042064],[35.6255444,134.8043102],[35.6255219,134.804445],[35.6255201,134.8044549],[35.6255101,134.8045521],[35.6255074,134.8045886],[35.6255795,134.8045389],[35.6256507,134.8044914],[35.625776,134.8043323],[35.6258076,134.8042915],[35.6258941,134.8041357],[35.6261582,134.8043931]]};
 const JA=(()=>{ try{ return localStorage.getItem("kt_lang")==="ja"; }catch(e){ return false; } })();
-const TX=JA?{gT:"城崎AR",gP:"カメラを向けると、外湯や名所の名前と距離が表示され、次のスポットへの矢印が出ます。立ち止まって使い、歩くときは周りに気をつけてください。",go:"ARを始める",back:"‹ 戻る",cal:"向きを合わせる",
-  calHint:"画面を左右にドラッグして、ラベルを実際の建物に合わせてください。もう一度押すと終了します。",gps:a=>`GPS ±${a}m`,noGps:"位置情報を待っています…",fig8:"方位が不安定です。スマートフォンを8の字に動かしてください。",
+const TX=JA?{gT:"城崎AR",gP:"カメラを向けると、外湯や名所の名前と距離が建物の上に表示され、次のスポットへの矢印が出ます。立ち止まって使い、歩くときは周りに気をつけてください。",go:"ARを始める",
+  modeXR:"このスマートフォンはカメラ追跡に対応しています。ラベルが景色に固定されます。",modeS:"方位センサーとGPSで表示します。",back:"‹ 戻る",align:"位置合わせ",
+  a1:"1. 今いる場所（スポットの前にいるとき）",a2:"2. 目印に合わせる",a2p:"見えている建物を中央の円に合わせて、その名前をタップしてください。",done:"完了",gps:a=>`GPS ±${a}m`,noGps:"位置情報を待っています…",
+  locked:"位置合わせ済み",notLocked:"未調整",fig8:"方位が不安定です。スマートフォンを8の字に動かしてください。",startHint:"「位置合わせ」で目印に合わせると、ラベルが建物にぴったり合います。",
   next:"次のスポット",here:"到着しました",dist:(m,d)=>`${m}・${d}`,open:"このスポットを開く",close:"閉じる",errCam:"カメラを使えませんでした。設定でカメラと位置情報を許可してください。",errOri:"方位センサーを使えませんでした。",
-  dirs:["北","北東","東","南東","南","南西","西","北西"]}
- :{gT:"Kinosaki AR",gP:"Point your camera around to see the names and distances of bath houses and landmarks, and an arrow to your next stop. Use it while standing still, and watch your surroundings when you walk.",go:"Start AR",back:"‹ Back",cal:"Align",
-  calHint:"Drag left or right until the labels sit on the real buildings. Tap Align again when done.",gps:a=>`GPS ±${a} m`,noGps:"Waiting for your location…",fig8:"The compass is unsteady. Move your phone in a figure 8.",
+  dirs:["北","北東","東","南東","南","南西","西","北西"],imHere:p=>`${p}の前`,noNear:"近くにスポットがありません"}
+ :{gT:"Kinosaki AR",gP:"Point your camera around to see bath houses and landmarks labeled right on the buildings, with distances and an arrow to your next stop. Use it while standing still, and watch your surroundings when you walk.",go:"Start AR",
+  modeXR:"This phone supports camera tracking, so labels stay locked to the scene.",modeS:"Uses the compass and GPS.",back:"‹ Back",align:"Align",
+  a1:"1. Where are you? (if you're at a stop)",a2:"2. Line up a landmark",a2p:"Put a building you can see in the center circle, then tap its name.",done:"Done",gps:a=>`GPS ±${a} m`,noGps:"Waiting for your location…",
+  locked:"Aligned",notLocked:"Not aligned yet",fig8:"The compass is unsteady. Move your phone in a figure 8.",startHint:"Tap Align and line up a landmark to lock the labels onto the buildings.",
   next:"Next stop",here:"You've arrived",dist:(m,d)=>`${m} · ${d}`,open:"Open this stop",close:"Close",errCam:"The camera isn't available. Allow camera and location access in your settings.",errOri:"The compass isn't available on this device.",
-  dirs:["north","northeast","east","southeast","south","southwest","west","northwest"]};
+  dirs:["north","northeast","east","southeast","south","southwest","west","northwest"],imHere:p=>`At ${p}`,noNear:"No stop nearby"};
 const $=id=>document.getElementById(id);
-$("gT").textContent=TX.gT; $("gP").textContent=TX.gP; $("go").textContent=TX.go; $("back").textContent=TX.back; $("cal").textContent=TX.cal; $("cGo").textContent=TX.open; $("cX").textContent=TX.close;
-const params=new URLSearchParams(location.hash.slice(1)); let nextKey=params.get("next")||"";
-// ---- scene: x = east, y = up, z = south; the camera stands at the origin, eye height 1.5 m ----
+[["gT","gT"],["gP","gP"],["go","go"],["back","back"],["alignBtn","align"],["cGo","open"],["cX","close"],["a1T","a1"],["a2T","a2"],["a2P","a2p"],["aDone","done"]].forEach(([i,k])=>$(i).textContent=TX[k]);
+let nextKey=new URLSearchParams(location.hash.slice(1)).get("next")||"";
+addEventListener("hashchange",()=>{ nextKey=new URLSearchParams(location.hash.slice(1)).get("next")||nextKey; });
+// ---------------- scene ----------------
+// Content lives in "geo": x = east, z = south, y = up from the ground, origin = the geo point O (lat/lng).
+// In sensor mode the camera stands at the user's position, 1.5 m up. In tracked mode (WebXR) the geo group is placed in the XR floor space.
 const renderer=new THREE.WebGLRenderer({canvas:$("c"),alpha:true,antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(62,1,0.1,3000); scene.add(new THREE.AmbientLight(0xffffff,0.9)); const dl=new THREE.DirectionalLight(0xffffff,0.5); dl.position.set(1,2,1); scene.add(dl);
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(62,1,0.1,3000); scene.add(new THREE.AmbientLight(0xffffff,1));
+const geo=new THREE.Group(); scene.add(geo);
 function size(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.fov=w>h?45:62; cam.updateProjectionMatrix(); } addEventListener("resize",size); size();
 const COL={bath:"#3F6E43",foot:"#2f7f8a",spring:"#B36414",shrine:"#c8442c",temple:"#7a5a3a",museum:"#5A4FA0",memorial:"#5C6763",ropeway:"#B36414",stop:"#B36414",spot:"#B36414"};
-function labelTex(name,sub,color,big){ const c=document.createElement("canvas"), g=c.getContext("2d"); const f=big?46:38; g.font=`700 ${f}px "Hiragino Sans","Noto Sans CJK JP",sans-serif`;
-  const w=Math.max(g.measureText(name).width, (g.font=`500 ${f*0.68}px sans-serif`, g.measureText(sub).width))+60; c.width=Math.ceil(w); c.height=Math.round(f*2.5);
+function labelTex(name,sub,color,big){ const c=document.createElement("canvas"), g=c.getContext("2d"); const f=big?46:38, F=`700 ${f}px "Hiragino Sans","Noto Sans CJK JP",sans-serif`, S=`500 ${Math.round(f*0.68)}px sans-serif`;
+  g.font=F; const w1=g.measureText(name).width; g.font=S; const w2=g.measureText(sub).width; c.width=Math.ceil(Math.max(w1,w2)+60); c.height=Math.round(f*2.5);
   g.fillStyle="rgba(255,255,255,0.94)"; const r=c.height*0.3; g.beginPath(); g.moveTo(r,0); g.arcTo(c.width,0,c.width,c.height,r); g.arcTo(c.width,c.height,0,c.height,r); g.arcTo(0,c.height,0,0,r); g.arcTo(0,0,c.width,0,r); g.fill();
-  g.fillStyle=color; g.fillRect(0,0,14,c.height); g.fillStyle="#1D2422"; g.font=`700 ${f}px "Hiragino Sans","Noto Sans CJK JP",sans-serif`; g.textBaseline="middle"; g.fillText(name,30,c.height*0.38);
-  g.fillStyle="#5C6763"; g.font=`500 ${f*0.68}px sans-serif`; g.fillText(sub,30,c.height*0.76); const t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearFilter; return {t,ar:c.width/c.height}; }
-const items=DATA.pois.map(p=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true})); s.renderOrder=10; scene.add(s);
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1,6),new THREE.MeshBasicMaterial({color:COL[p.t]||"#B36414",transparent:true,opacity:0.8,depthTest:false})); pole.renderOrder=9; scene.add(pole);
-  return {p,s,pole,lastTxt:""}; });
-// route line on the ground and an arrow toward the next stop
-const routeMat=new THREE.MeshBasicMaterial({color:0xf08a24,transparent:true,opacity:0.55,depthTest:false,side:THREE.DoubleSide}); let routeMesh=null;
+  g.fillStyle=color; g.fillRect(0,0,14,c.height); g.fillStyle="#1D2422"; g.font=F; g.textBaseline="middle"; g.fillText(name,30,c.height*0.38); g.fillStyle="#5C6763"; g.font=S; g.fillText(sub,30,c.height*0.76);
+  const t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearFilter; return {t,ar:c.width/c.height}; }
+const items=DATA.pois.map(p=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true})); s.renderOrder=10; geo.add(s);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1,6),new THREE.MeshBasicMaterial({color:COL[p.t]||"#B36414",transparent:true,opacity:0.8,depthTest:false})); pole.renderOrder=9; geo.add(pole);
+  return {p,s,pole,lastTxt:"",ar:3}; });
+const routeMat=new THREE.MeshBasicMaterial({color:0xf08a24,transparent:true,opacity:0.5,depthTest:false,side:THREE.DoubleSide}); let routeMesh=null;
 const arrow=(()=>{ const s=new THREE.Shape(); s.moveTo(0,-1.1); s.lineTo(0.75,0.1); s.lineTo(0.28,0.1); s.lineTo(0.28,0.9); s.lineTo(-0.28,0.9); s.lineTo(-0.28,0.1); s.lineTo(-0.75,0.1); s.closePath();
-  const g=new THREE.ShapeGeometry(s); g.rotateX(-Math.PI/2); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf08a24,transparent:true,opacity:0.92,depthTest:false,side:THREE.DoubleSide})); m.renderOrder=11; scene.add(m); return m; })();
-// ---- location ----
-let me=null, acc=null; const hist=[];
-function enu(lat,lng){ return [(lng-me.lng)*Math.cos(me.lat*Math.PI/180)*111320, (lat-me.lat)*110950]; }
+  const g=new THREE.ShapeGeometry(s); g.rotateX(-Math.PI/2); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf08a24,transparent:true,opacity:0.92,depthTest:false,side:THREE.DoubleSide})); m.renderOrder=11; geo.add(m); return m; })();
+// ---------------- geo helpers ----------------
+let O=null;                          // geo origin {lat,lng}: content coordinates are meters from here
+function toGeo(lat,lng){ return [(lng-O.lng)*Math.cos(O.lat*Math.PI/180)*111320, (lat-O.lat)*110950]; }   // [east, north]
+function fromGeo(e,n){ return {lat:O.lat+n/110950, lng:O.lng+e/(Math.cos(O.lat*Math.PI/180)*111320)}; }
 function dist(a,b){ return Math.hypot((b.lng-a.lng)*Math.cos(a.lat*Math.PI/180)*111320,(b.lat-a.lat)*110950); }
-function onPos(pos){ const c=pos.coords; hist.push({lat:c.latitude,lng:c.longitude,w:1/Math.max(3,c.accuracy)**2}); if(hist.length>5) hist.shift();
-  const W=hist.reduce((s,h)=>s+h.w,0); me={lat:hist.reduce((s,h)=>s+h.lat*h.w,0)/W, lng:hist.reduce((s,h)=>s+h.lng*h.w,0)/W}; acc=Math.round(c.accuracy); buildRoute(); }
-function buildRoute(){ if(routeMesh){ scene.remove(routeMesh); routeMesh.geometry.dispose(); } const pts=DATA.route.map(([la,ln])=>enu(la,ln)); const v=[];
-  for(let i=1;i<pts.length;i++){ const [x0,n0]=pts[i-1],[x1,n1]=pts[i]; if(Math.hypot(x0,n0)>260&&Math.hypot(x1,n1)>260) continue; const dx=x1-x0,dn=n1-n0,L=Math.hypot(dx,dn)||1,ox=-dn/L*0.9,on=dx/L*0.9;
-    v.push(x0+ox,-1.5,-(n0+on), x1+ox,-1.5,-(n1+on), x1-ox,-1.5,-(n1-on), x0+ox,-1.5,-(n0+on), x1-ox,-1.5,-(n1-on), x0-ox,-1.5,-(n0-on)); }
-  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(v,3)); routeMesh=new THREE.Mesh(g,routeMat); routeMesh.renderOrder=5; scene.add(routeMesh); }
-// ---- orientation: absolute compass heading (iOS webkitCompassHeading, Android deviceorientationabsolute) ----
-let ori=null, absOK=false, yawOff=parseFloat(localStorage.getItem("kt_aroff")||"0")||0, unsteady=0, lastHead=null;
-const qT=new THREE.Quaternion(), eul=new THREE.Euler(), q1=new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5)), zee=new THREE.Vector3(0,0,1), q0=new THREE.Quaternion(), qYaw=new THREE.Quaternion(), yAx=new THREE.Vector3(0,1,0);
-function onOri(e){ let a=e.alpha; if(typeof e.webkitCompassHeading==="number"&&!isNaN(e.webkitCompassHeading)){ a=360-e.webkitCompassHeading; absOK=true; if(e.webkitCompassAccuracy>25) unsteady=Date.now(); }
-  else if(e.absolute||e.type==="deviceorientationabsolute") absOK=true; if(a==null) return; ori={a,b:e.beta||0,g:e.gamma||0}; }
-function screenAng(){ return ((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180; }
-function targetQuat(){ const r=Math.PI/180; eul.set(ori.b*r, ori.a*r, -ori.g*r,"YXZ"); qT.setFromEuler(eul); qT.multiply(q1); qT.multiply(q0.setFromAxisAngle(zee,-screenAng())); qYaw.setFromAxisAngle(yAx,yawOff*r); qT.premultiply(qYaw); return qT; }
-// manual alignment: drag sideways to turn the world so labels sit on the real buildings
-let calib=false, dragX=null; $("cal").onclick=()=>{ calib=!calib; $("cal").classList.toggle("on",calib); showHint(calib?TX.calHint:""); if(!calib) localStorage.setItem("kt_aroff",String(yawOff)); };
-const cv=$("c"); cv.addEventListener("pointerdown",e=>{ dragX=e.clientX; tapStart=[e.clientX,e.clientY]; }); cv.addEventListener("pointermove",e=>{ if(calib&&dragX!==null){ yawOff+=(e.clientX-dragX)*0.12; dragX=e.clientX; } });
-let tapStart=null; cv.addEventListener("pointerup",e=>{ dragX=null; if(!calib&&tapStart&&Math.hypot(e.clientX-tapStart[0],e.clientY-tapStart[1])<10) pick(e); });
-function showHint(t){ const h=$("hint"); h.textContent=t; h.hidden=!t; }
-// tap a label for details
-const ray=new THREE.Raycaster(), mv=new THREE.Vector2();
-function pick(e){ mv.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(mv,cam); const hit=ray.intersectObjects(items.filter(i=>i.s.visible).map(i=>i.s))[0]; if(!hit) return;
-  const it=items.find(i=>i.s===hit.object); const p=it.p; $("cT").textContent=(JA?p.ja:p.en)+(p.c?`  (${p.c})`:""); $("cD").textContent=fmtDist(dist(me,p))+(p.c?"":""); $("cGo").hidden=!p.c; $("card").hidden=false; $("cGo").onclick=()=>{ parent.postMessage({ktar:"stop",k:p.k},"*"); }; }
-$("cX").onclick=()=>$("card").hidden=true;
 function fmtDist(d){ return d>950?(d/1000).toFixed(1)+" km":Math.round(d/5)*5+(JA?"m":" m"); }
-function bearing(dx,dn){ return (Math.atan2(dx,dn)*180/Math.PI+360)%360; }
-$("back").onclick=()=>{ stopAll(); parent.postMessage({ktar:"close"},"*"); };
-addEventListener("message",e=>{ if(e.data&&e.data.ktarNext!==undefined) nextKey=e.data.ktarNext; });
-addEventListener("hashchange",()=>{ const p=new URLSearchParams(location.hash.slice(1)); nextKey=p.get("next")||nextKey; });
-// ---- start: permissions must come from a tap (iPhone) ----
+function yawOf(v){ return Math.atan2(v.x,-v.z); }   // 0 = toward -z (north), clockwise positive (east = +90°)
+// ---------------- location ----------------
+let gps=null, acc=null, snap=null; const hist=[];
+function onPos(pos){ const c=pos.coords; hist.push({lat:c.latitude,lng:c.longitude,w:1/Math.max(3,c.accuracy)**2}); if(hist.length>5) hist.shift();
+  const W=hist.reduce((s,h)=>s+h.w,0); gps={lat:hist.reduce((s,h)=>s+h.lat*h.w,0)/W, lng:hist.reduce((s,h)=>s+h.lng*h.w,0)/W}; acc=Math.round(c.accuracy);
+  if(snap&&dist(snap.at,gps)>35) snap=null;      // walked away from the stop you snapped to
+  if(!O){ O={...gps}; buildRoute(); } }
+// where the user is, in geo meters: tracked mode uses XR motion since the last fix, sensor mode uses the snapped stop or GPS
+function userGeo(){ if(XR&&xrFix){ const cp=xrCamPos(); geo.worldToLocal(cp); return [cp.x,-cp.z]; } const u=snap?snap.p:gps; return u?toGeo(u.lat,u.lng):[0,0]; }
+function buildRoute(){ if(routeMesh){ geo.remove(routeMesh); routeMesh.geometry.dispose(); } const pts=DATA.route.map(([la,ln])=>toGeo(la,ln)), v=[];
+  for(let i=1;i<pts.length;i++){ const [x0,n0]=pts[i-1],[x1,n1]=pts[i],dx=x1-x0,dn=n1-n0,L=Math.hypot(dx,dn)||1,ox=-dn/L*0.9,on=dx/L*0.9;
+    v.push(x0+ox,0.03,-(n0+on), x1+ox,0.03,-(n1+on), x1-ox,0.03,-(n1-on), x0+ox,0.03,-(n0+on), x1-ox,0.03,-(n1-on), x0-ox,0.03,-(n0-on)); }
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(v,3)); routeMesh=new THREE.Mesh(g,routeMat); routeMesh.renderOrder=5; geo.add(routeMesh); }
+// ---------------- compass (sensor mode, and the first estimate in tracked mode) ----------------
+let ori=null, unsteady=0, lastHead=null, yawOff=0;
+const qT=new THREE.Quaternion(), eul=new THREE.Euler(), q1=new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5)), zee=new THREE.Vector3(0,0,1), q0=new THREE.Quaternion(), qYaw=new THREE.Quaternion(), yAx=new THREE.Vector3(0,1,0);
+function onOri(e){ let a=e.alpha; if(typeof e.webkitCompassHeading==="number"&&!isNaN(e.webkitCompassHeading)){ a=360-e.webkitCompassHeading; if(e.webkitCompassAccuracy>25) unsteady=Date.now(); } if(a==null) return; ori={a,b:e.beta||0,g:e.gamma||0}; }
+function screenAng(){ return ((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180; }
+function sensorQuat(off){ const r=Math.PI/180; eul.set(ori.b*r, ori.a*r, -ori.g*r,"YXZ"); qT.setFromEuler(eul); qT.multiply(q1); qT.multiply(q0.setFromAxisAngle(zee,-screenAng())); qYaw.setFromAxisAngle(yAx,off*r); return qT.clone().premultiply(qYaw); }
+function compassHeading(){ if(!ori) return null; const f=new THREE.Vector3(0,0,-1).applyQuaternion(sensorQuat(0)); return yawOf(f)*180/Math.PI; }
+// ---------------- WebXR (Android Chrome): the phone tracks the camera image, so content stays locked in place ----------------
+let XR=false, xrSession=null, xrFix=false;
+function xrCam(){ return renderer.xr.getCamera(cam); }
+function xrCamPos(){ const c=xrCam(); const p=new THREE.Vector3(); c.getWorldPosition(p); return p; }
+function xrCamYaw(){ const c=xrCam(); const f=new THREE.Vector3(0,0,-1).applyQuaternion(c.getWorldQuaternion(new THREE.Quaternion())); return yawOf(f); }
+// Place the geo group so that the user's geo position sits under the XR camera and the given heading lines up with where the camera faces.
+//   userG = user's geo position [east,north]; headingDeg = true compass heading (deg) of the camera's view right now
+function placeGeo(userG,headingDeg){ const th=headingDeg*Math.PI/180 - xrCamYaw(); geo.rotation.set(0,th,0); geo.updateMatrixWorld(true);
+  const cp=xrCamPos(), off=new THREE.Vector3(userG[0],0,-userG[1]).applyAxisAngle(yAx,th); geo.position.set(cp.x-off.x,0,cp.z-off.z); geo.updateMatrixWorld(true); xrFix=true; }
+// ---------------- alignment: "I'm at this stop" and "line up a landmark" ----------------
+let aligned=false;
+function nearStops(){ const u=gps; if(!u) return []; return DATA.pois.filter(p=>p.c).map(p=>({p,d:dist(u,p)})).filter(o=>o.d<45).sort((a,b)=>a.d-b.d).slice(0,3); }
+// heading the view currently shows (deg), after any correction
+function viewHeading(){ if(XR&&xrFix) return (xrCamYaw()+geo.rotation.y)*180/Math.PI; const h=compassHeading(); return h===null?null:h-yawOff; }
+// landmarks near the center of the view come first, so the one in the circle is easy to find
+function landmarks(){ const [ue,un]=userGeo(), vh=viewHeading(); return DATA.pois.map(p=>{ const [e,n]=toGeo(p.lat,p.lng), b=Math.atan2(e-ue,n-un)*180/Math.PI; const off=vh===null?0:Math.abs(((b-vh)%360+540)%360-180); return {p,d:Math.hypot(e-ue,n-un),off}; })
+  .filter(o=>o.d>12&&o.d<350&&o.off<70).sort((a,b)=>a.off-b.off).slice(0,5); }
+function fillAlign(){ const hc=$("hereChips"); hc.innerHTML=""; const ns=nearStops(); if(!ns.length){ hc.innerHTML=`<span style="font-size:13px;opacity:.75">${TX.noNear}</span>`; }
+  ns.forEach(({p})=>{ const b=document.createElement("button"); b.className="btn"+(snap&&snap.p===p?" on":""); b.textContent=TX.imHere(JA?p.ja:p.en); b.onclick=()=>{ snap={p,at:{...gps}}; if(XR&&xrFix){ placeGeo(toGeo(p.lat,p.lng),(geo.rotation.y+xrCamYaw())*180/Math.PI); } fillAlign(); }; hc.appendChild(b); });
+  const lc=$("lmChips"); lc.innerHTML=""; landmarks().forEach(({p,d})=>{ const b=document.createElement("button"); b.className="btn hot"; b.textContent=`${JA?p.ja:p.en} · ${fmtDist(d)}`; b.onclick=()=>lockTo(p); lc.appendChild(b); }); }
+// the landmark is in the center of the view right now: turn the world so its bearing matches the camera's heading
+function lockTo(p){ const [ue,un]=userGeo(), [e,n]=toGeo(p.lat,p.lng), bearing=Math.atan2(e-ue,n-un)*180/Math.PI;
+  if(XR){ placeGeo([ue,un],bearing); } else { const h=compassHeading(); if(h!==null){ yawOff=h-bearing; try{ localStorage.setItem("kt_aroff",String(yawOff)); }catch(err){} } }
+  aligned=true; if(navigator.vibrate) navigator.vibrate(60); closeAlign(); }
+function openAlign(){ $("alignSheet").hidden=false; $("cross").hidden=false; $("next").hidden=true; $("alignBtn").classList.add("on"); fillAlign(); }
+function closeAlign(){ $("alignSheet").hidden=true; $("cross").hidden=true; $("alignBtn").classList.remove("on"); }
+$("alignBtn").onclick=()=>$("alignSheet").hidden?openAlign():closeAlign(); $("aDone").onclick=closeAlign;
+// fine-tune in sensor mode: drag sideways while the align sheet is open
+let dragX=null, tapStart=null; const cv=$("c");
+[cv,$("ui")].forEach(el=>{
+  el.addEventListener("pointerdown",e=>{ if(el===$("ui")&&e.target!==el) return; dragX=e.clientX; tapStart=[e.clientX,e.clientY]; });
+  el.addEventListener("pointermove",e=>{ if(!$("alignSheet").hidden&&dragX!==null){ const d=(e.clientX-dragX)*0.12; if(XR){ geo.rotation.y-=d*Math.PI/180; geo.updateMatrixWorld(true); } else yawOff+=d; dragX=e.clientX; } });
+  el.addEventListener("pointerup",e=>{ if(dragX===null) return; dragX=null; if($("alignSheet").hidden&&tapStart&&Math.hypot(e.clientX-tapStart[0],e.clientY-tapStart[1])<10) pick(e.clientX,e.clientY); }); });
+// ---------------- tap a label ----------------
+const ray=new THREE.Raycaster(), mv=new THREE.Vector2();
+function viewCam(){ if(XR){ const c=xrCam(); return c.cameras&&c.cameras[0]?c.cameras[0]:c; } return cam; }
+function pick(x,y){ mv.set(x/innerWidth*2-1,-(y/innerHeight)*2+1); ray.setFromCamera(mv,viewCam()); const hit=ray.intersectObjects(items.filter(i=>i.s.visible).map(i=>i.s))[0]; if(!hit) return;
+  const p=items.find(i=>i.s===hit.object).p, [ue,un]=userGeo(), [e,n]=toGeo(p.lat,p.lng); $("cT").textContent=(JA?p.ja:p.en)+(p.c?`  (${p.c})`:""); $("cD").textContent=fmtDist(Math.hypot(e-ue,n-un));
+  $("cGo").hidden=!p.c; $("cGo").onclick=()=>{ endAll(); parent.postMessage({ktar:"stop",k:p.k},"*"); }; $("card").hidden=false; }
+$("cX").onclick=()=>$("card").hidden=true;
+function showHint(t){ $("hint").textContent=t; $("hint").hidden=!t; }
+// ---------------- start and stop ----------------
 let stream=null, watch=null;
-function stopAll(){ try{ stream&&stream.getTracks().forEach(t=>t.stop()); }catch(e){} stream=null; if(watch!==null) navigator.geolocation.clearWatch(watch); watch=null; $("gate").hidden=false; }
+function endAll(){ try{ stream&&stream.getTracks().forEach(t=>t.stop()); }catch(e){} stream=null; if(watch!==null) navigator.geolocation.clearWatch(watch); watch=null; if(xrSession){ try{ xrSession.end(); }catch(e){} } }
+$("back").onclick=()=>{ endAll(); $("gate").hidden=false; parent.postMessage({ktar:"close"},"*"); };
+let xrOK=false; (async()=>{ try{ xrOK=!!(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar")); }catch(e){} $("gMode").textContent=xrOK?TX.modeXR:TX.modeS; })();
 $("go").onclick=async()=>{ $("gErr").textContent="";
-  try{ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){ const r=await DeviceOrientationEvent.requestPermission(); if(r!=="granted") throw new Error("ori"); } }catch(e){ $("gErr").textContent=TX.errOri; }
-  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false}); $("vid").srcObject=stream; await $("vid").play().catch(()=>{}); }
-  catch(e){ $("gErr").textContent=TX.errCam; return; }
+  try{ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){ const r=await DeviceOrientationEvent.requestPermission(); if(r!=="granted") throw 0; } }catch(e){ $("gErr").textContent=TX.errOri; }
   if("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute",onOri,true); else addEventListener("deviceorientation",onOri,true);
   if(navigator.geolocation) watch=navigator.geolocation.watchPosition(onPos,()=>{},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
-  $("gate").hidden=true; };
-// ---- frame ----
-const tmp=new THREE.Vector3();
-function frame(){ requestAnimationFrame(frame); if($("gate").hidden===false) return;
-  if(ori){ const t=targetQuat(); cam.quaternion.slerp(t,0.22); const h=(360-ori.a+360)%360; if(lastHead!==null&&Math.abs(((h-lastHead+540)%360)-180)>25) unsteady=Date.now(); lastHead=h; }
-  const st=$("stat"); st.textContent=me?TX.gps(acc):TX.noGps; if(!calib) showHint(Date.now()-unsteady<2500?TX.fig8:"");
-  if(me){ let nxt=null;
-    items.forEach(it=>{ const p=it.p, [dx,dn]=enu(p.lat,p.lng), d=Math.hypot(dx,dn), isNext=p.k===nextKey, show=d<(isNext?1500:420)&&d>4;
-      it.s.visible=it.pole.visible=show; if(!show) return; const y=Math.min(14,4+d*0.03);
-      it.s.position.set(dx,y,-dn); const sc=Math.max(2.2,d*0.075)*(isNext?1.35:1); const txt=(JA?p.ja:p.en)+"|"+fmtDist(d)+"|"+isNext;
+  try{ yawOff=parseFloat(localStorage.getItem("kt_aroff")||"0")||0; }catch(e){}
+  if(xrOK){ try{ xrSession=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["local-floor"],optionalFeatures:["dom-overlay"],domOverlay:{root:$("ui")}});
+      XR=true; $("ui").style.pointerEvents="auto"; renderer.xr.enabled=true; renderer.xr.setReferenceSpaceType("local-floor"); await renderer.xr.setSession(xrSession);
+      xrSession.addEventListener("end",()=>{ XR=false; $("ui").style.pointerEvents=""; xrFix=false; xrSession=null; renderer.xr.enabled=false; $("gate").hidden=false; });
+      $("gate").hidden=true; renderer.setAnimationLoop(frame); showHint(TX.startHint); setTimeout(()=>showHint(""),5000); return; }
+    catch(e){ XR=false; } }
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false}); $("vid").srcObject=stream; await $("vid").play().catch(()=>{}); }
+  catch(e){ $("gErr").textContent=TX.errCam; return; }
+  $("gate").hidden=true; renderer.setAnimationLoop(frame); showHint(TX.startHint); setTimeout(()=>showHint(""),5000); };
+// ---------------- every frame ----------------
+const tmp=new THREE.Vector3(); let hintUntil=0;
+function frame(){
+  if(!XR){ if(ori){ cam.quaternion.slerp(sensorQuat(yawOff),0.16); const h=(360-ori.a+360)%360; if(lastHead!==null&&Math.abs(((h-lastHead+540)%360)-180)>25) unsteady=Date.now(); lastHead=h; }
+    cam.position.set(0,1.5,0); if(O&&gps){ const [ue,un]=userGeo(); geo.position.set(-ue,0,un); geo.rotation.set(0,0,0); } }
+  else if(!xrFix&&O&&gps&&ori){ const h=compassHeading(); if(h!==null) placeGeo(toGeo((snap?snap.p:gps).lat,(snap?snap.p:gps).lng),h); }
+  $("stat").innerHTML=(gps?TX.gps(acc):TX.noGps)+"<br>"+(aligned?`<span class="ok">✓ ${TX.locked}</span>`:`<span class="warn">${TX.notLocked}</span>`);
+  if(!XR&&$("alignSheet").hidden&&$("hint").textContent!==TX.startHint) showHint(Date.now()-unsteady<2500?TX.fig8:"");
+  if(O&&gps){ const [ue,un]=userGeo(), vc=viewCam(); let nxt=null;
+    items.forEach(it=>{ const p=it.p, [e,n]=toGeo(p.lat,p.lng), dx=e-ue, dn=n-un, d=Math.hypot(dx,dn), isNext=p.k===nextKey, show=d<(isNext?1500:420)&&d>4;
+      it.s.visible=it.pole.visible=show; if(!show) return; const y=Math.min(15,5.5+d*0.03), sc=Math.max(2.2,d*0.075)*(isNext?1.35:1);
+      it.s.position.set(e,y,-n); const txt=(JA?p.ja:p.en)+"|"+fmtDist(d)+"|"+isNext;
       if(txt!==it.lastTxt){ const {t,ar}=labelTex((p.c?p.c+"  ":"")+(JA?p.ja:p.en), fmtDist(d)+(isNext?(JA?"・次":" · next"):""), isNext?"#f08a24":(COL[p.t]||"#B36414"), isNext); if(it.s.material.map) it.s.material.map.dispose(); it.s.material.map=t; it.s.material.needsUpdate=true; it.ar=ar; it.lastTxt=txt; }
-      it.s.scale.set(sc*it.ar*0.42,sc*0.42,1); it.pole.position.set(dx,(y-1.5)/2-1.5+0.0,-dn); it.pole.scale.set(Math.max(1,d*0.02),y+1.5-sc*0.21,Math.max(1,d*0.02));
+      it.s.scale.set(sc*it.ar*0.42,sc*0.42,1); const top=y-sc*0.21; it.pole.position.set(e,top/2,-n); it.pole.scale.set(Math.max(1,d*0.02),Math.max(0.1,top),Math.max(1,d*0.02));
       if(isNext) nxt={p,dx,dn,d}; });
-    // keep labels readable: nearer labels (and the next stop) win when they overlap
-    const kept=[], H=innerHeight, W=innerWidth, k=1/Math.tan(cam.fov*Math.PI/360);
-    items.filter(i=>i.s.visible).map(i=>{ const d=i.s.position.length(); return {i,d,pri:i.p.k===nextKey?-1:d}; }).sort((a,b)=>a.pri-b.pri).forEach(({i,d})=>{
-      tmp.copy(i.s.position).project(cam); if(tmp.z>1){ return; } const x=(tmp.x+1)/2*W, y=(1-tmp.y)/2*H, h=i.s.scale.y*k/d*H/2, w=i.s.scale.x*k/d*H/2;
-      const r=[x-w/2,y-h/2,x+w/2,y+h/2]; if(kept.some(q=>!(r[2]<q[0]||r[0]>q[2]||r[3]<q[1]||r[1]>q[3]))){ i.s.visible=i.pole.visible=false; } else kept.push(r); });
-    if(nxt){ const ang=Math.atan2(nxt.dx,nxt.dn); arrow.visible=true; arrow.position.set(Math.sin(ang)*3.2,-1.45,-Math.cos(ang)*3.2); arrow.rotation.set(0,-ang+Math.PI,0);
-      $("next").hidden=false; $("nT").textContent=`${TX.next}: ${nxt.p.c} ${JA?nxt.p.ja:nxt.p.en}`; $("nD").textContent= nxt.d<30?TX.here: TX.dist(fmtDist(nxt.d), TX.dirs[Math.round(bearing(nxt.dx,nxt.dn)/45)%8]); }
+    // keep labels readable: the next stop and nearer labels win when they overlap
+    const kept=[], H=innerHeight, W=innerWidth; vc.updateMatrixWorld();
+    items.filter(i=>i.s.visible).map(i=>{ i.s.getWorldPosition(tmp); const d=tmp.distanceTo(vc.getWorldPosition(new THREE.Vector3())); return {i,d,pri:i.p.k===nextKey?-1:d}; }).sort((a,b)=>a.pri-b.pri).forEach(({i,d})=>{
+      i.s.getWorldPosition(tmp); tmp.project(vc); if(tmp.z>1) return; const k=vc.projectionMatrix.elements[5], x=(tmp.x+1)/2*W, y=(1-tmp.y)/2*H, h=i.s.scale.y*k/d*H/2, w=i.s.scale.x*k/d*H/2, r=[x-w/2,y-h/2,x+w/2,y+h/2];
+      if(kept.some(q=>!(r[2]<q[0]||r[0]>q[2]||r[3]<q[1]||r[1]>q[3]))) i.s.visible=i.pole.visible=false; else kept.push(r); });
+    if(nxt){ const ang=Math.atan2(nxt.dx,nxt.dn); arrow.visible=true; arrow.position.set(ue+Math.sin(ang)*3.2,0.05,-(un+Math.cos(ang)*3.2)); arrow.rotation.set(0,-ang+Math.PI,0);
+      if($("alignSheet").hidden){ $("next").hidden=false; $("nT").textContent=`${TX.next}: ${nxt.p.c} ${JA?nxt.p.ja:nxt.p.en}`; $("nD").textContent= nxt.d<30?TX.here: TX.dist(fmtDist(nxt.d), TX.dirs[Math.round(((Math.atan2(nxt.dx,nxt.dn)*180/Math.PI+360)%360)/45)%8]); } }
     else { arrow.visible=false; $("next").hidden=true; } }
   renderer.render(scene,cam); }
-frame();
-window._ar={setPos:(lat,lng,a=5)=>onPos({coords:{latitude:lat,longitude:lng,accuracy:a}}), setOri:(a,b,g)=>{ ori={a,b,g}; }, items, cam};
+window._ar={setPos:(lat,lng,a=5)=>onPos({coords:{latitude:lat,longitude:lng,accuracy:a}}), setOri:(a,b,g)=>{ ori={a,b,g}; }, items, cam, lockTo:k=>lockTo(DATA.pois.find(p=>p.k===k)), state:()=>({yawOff,aligned,XR})};
 </script>
 </body></html>
