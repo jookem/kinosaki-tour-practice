@@ -315,6 +315,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
   </div>
 </div>
 <div class="v3d" id="v3d" hidden><iframe id="f3d" title="3D town view" allow="fullscreen"></iframe></div>
+<div class="v3d" id="var" hidden style="z-index:41"><iframe id="far" title="AR view" allow="camera; geolocation; accelerometer; gyroscope; magnetometer; fullscreen"></iframe></div>
 <div class="jump" id="settings" hidden role="dialog" aria-label="Settings">
   <div class="wrap">
     <h2>Settings <button class="btn" id="closeSet">Close</button></h2>
@@ -340,7 +341,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
 <div class="vis" id="vis" hidden>
   <div class="vh"><span class="count" id="vCount"></span><button class="btn" id="vLang">日本語</button><button class="btn" id="vSet" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
   <div class="in"><h2 id="vTitle"></h2><p class="sub" id="vSub"></p><div id="vStat"></div><div class="vsay" id="vSay"></div>
-    <div class="vgps"><div class="row"><button class="chipbtn" id="vFollow" aria-pressed="false"><span></span></button><button class="chipbtn" id="vAuto" aria-pressed="true"><span></span></button><button class="chipbtn" id="v3dBtn"><span></span></button></div><p id="vGps"></p></div>
+    <div class="vgps"><div class="row"><button class="chipbtn" id="vFollow" aria-pressed="false"><span></span></button><button class="chipbtn" id="vAuto" aria-pressed="true"><span></span></button><button class="chipbtn" id="v3dBtn"><span></span></button><button class="chipbtn" id="vArBtn"><span></span></button></div><p id="vGps"></p></div>
     <div class="vmap" id="vMap"></div></div>
   <div class="vbar"><div class="vdots" id="vDots"></div><div class="row"><button class="btn" id="vPrev"></button><button class="btn" id="vPlay"></button><button class="btn" id="vNext"></button></div></div>
 </div>
@@ -1758,7 +1759,7 @@ const VL=k=>({en:{start:"Start the tour",guide:"Guide training",guideD:"For new 
   choose:"How will you use this app?",later:"You can switch anytime in Settings.",stop:"Stop",of:"of",play:"Play",pause:"Pause",prev:"Back",next:"Next",
   follow:"Follow my location",auto:"Read aloud when I arrive",gpsOff:"Location is off. Tap Follow my location to have the guide move with you.",
   gpsWait:"Finding your location…",gpsDeny:"Location isn't available. You can still tap Next at each stop.",here:"You're here.",
-  toward:(m,dir,n)=>`${m} to ${n}, head ${dir}.`,map3d:"3D view",stops:"Stops",mode:"App mode",openNow:c=>`Open now, until ${c}:00`,
+  toward:(m,dir,n)=>`${m} to ${n}, head ${dir}.`,map3d:"3D view",ar:"AR camera",stops:"Stops",mode:"App mode",openNow:c=>`Open now, until ${c}:00`,
   opensAt:(o)=>`Opens at ${o}:00 today`,closed:"Closed today (weekly day off)",reno:"Closed for renovation",done:"Last entry has passed for today",
   baths:(open,shut)=>`Bath houses open today: ${open||"none"}.${shut?` Closed today: ${shut}.`:""} Most stay open until 11 pm, with last entry at 10:30.`,
   crabIn:"And it's crab season right now, so this whole street is full of fresh crab.",crabOut:"",lang:"日本語",finish:"Finish"},
@@ -1767,7 +1768,7 @@ const VL=k=>({en:{start:"Start the tour",guide:"Guide training",guideD:"For new 
   choose:"このアプリの使い方を選んでください",later:"設定からいつでも切り替えられます。",stop:"スポット",of:"/",play:"再生",pause:"一時停止",prev:"戻る",next:"次へ",
   follow:"現在地に合わせて進む",auto:"到着したら自動で読み上げ",gpsOff:"位置情報はオフです。「現在地に合わせて進む」を押すと、歩く場所に合わせてガイドが進みます。",
   gpsWait:"現在地を確認しています…",gpsDeny:"位置情報が使えません。各スポットで「次へ」を押して進んでください。",here:"現在地はこのスポットです。",
-  toward:(m,dir,n)=>`${n}まで${m}、${dir}へ進んでください。`,map3d:"3D表示",stops:"スポット一覧",mode:"アプリのモード",openNow:c=>`営業中（${c}:00まで）`,
+  toward:(m,dir,n)=>`${n}まで${m}、${dir}へ進んでください。`,map3d:"3D表示",ar:"ARカメラ",stops:"スポット一覧",mode:"アプリのモード",openNow:c=>`営業中（${c}:00まで）`,
   opensAt:(o)=>`本日は${o}:00から営業`,closed:"本日定休日",reno:"改装のため休館中",done:"本日の受付は終了しました",
   baths:(open,shut)=>`今日営業している外湯：${open||"なし"}。${shut?`本日お休み：${shut}。`:""}多くの外湯は夜11時まで（最終受付10時半）です。`,
   crabIn:"今はちょうどカニの季節なので、通りには新鮮なカニがたくさん並んでいます。",crabOut:"",lang:"English",finish:"終了"}})[LANG==="ja"?"ja":"en"][k];
@@ -1825,6 +1826,10 @@ function vFollow(on){ const b=document.getElementById("vFollow");
   b.setAttribute("aria-pressed",gpsId!==null); vGpsLine(); }
 function vOpen3d(){ vStop(); const m=(VTOUR[vIdx].sid||"").match(/^s(\d+)$/), h=m?"#stop-"+m[1]:"#overview", f=document.getElementById("f3d");
   document.getElementById("v3d").hidden=false; if(!f.src) f.src="3d.html"+h; else { try{ f.contentWindow.location.hash=h; }catch(e){ f.src="3d.html"+h; } } }
+function vOpenAR(){ vStop(); const k=VTOUR[vIdx].pins[0], f=document.getElementById("far"), h="#next="+k; document.getElementById("var").hidden=false;
+  if(!f.src) f.src="ar.html"+h; else { try{ f.contentWindow.location.hash=h; }catch(e){ f.src="ar.html"+h; } } }
+addEventListener("message",e=>{ const d=e.data; if(!d||!d.ktar) return; if(d.ktar==="close") document.getElementById("var").hidden=true;
+  if(d.ktar==="stop"){ const i=VTOUR.findIndex(v=>v.pins.includes(d.k)); document.getElementById("var").hidden=true; if(i>=0) vGo(i,false); } });
 function setApp(m){ APP=m; store("kt_app",m); document.documentElement.classList.toggle("visitor",m==="visit"); document.getElementById("pick").hidden=true;
   document.getElementById("vis").hidden=m!=="visit"; document.querySelectorAll("#setApp .chipbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.app===m));
   if(m==="visit"){ stopSpeech(); vRender(); } else { vStop(); vFollow(false); } }
@@ -1834,7 +1839,7 @@ function setApp(m){ APP=m; store("kt_app",m); document.documentElement.classList
   pk.querySelector("#pkGuide b").textContent=VL("guide"); pk.querySelector("#pkGuide span").textContent=VL("guideD");
   pk.querySelector("#pkVisit b").textContent=VL("visit"); pk.querySelector("#pkVisit span").textContent=VL("visitD");
   pk.querySelector("#pkLang").textContent=VL("lang"); vi.querySelector("#vLang").textContent=VL("lang");
-  vi.querySelector("#vFollow span").textContent=VL("follow"); vi.querySelector("#vAuto span").textContent=VL("auto"); vi.querySelector("#v3dBtn span").textContent=VL("map3d");
+  vi.querySelector("#vFollow span").textContent=VL("follow"); vi.querySelector("#vAuto span").textContent=VL("auto"); vi.querySelector("#v3dBtn span").textContent=VL("map3d"); vi.querySelector("#vArBtn span").textContent=VL("ar"); vi.querySelector("#vArBtn").onclick=vOpenAR;
   vi.querySelector("#vPrev").textContent=VL("prev"); vi.querySelector("#vAuto").setAttribute("aria-pressed",vAuto);
   const flip=()=>{ store("kt_lang",LANG==="ja"?"en":"ja"); location.reload(); };
   pk.querySelector("#pkLang").onclick=flip; vi.querySelector("#vLang").onclick=flip;
