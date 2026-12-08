@@ -1,0 +1,14 @@
+{
+  "name": "Kinosaki Tour Practice",
+  "short_name": "Kinosaki Tour",
+  "description": "Practice the Kinosaki Onsen town tour and look up shops along the route.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F4F1",
+  "theme_color": "#3F6E43",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

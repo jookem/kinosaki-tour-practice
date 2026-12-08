@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Kinosaki Tour Practice</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3F6E43"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kinosaki Tour"><title>Kinosaki Tour Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
@@ -219,8 +219,8 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
 <header>
   <div class="wrap">
     <div class="hrow">
-      <button class="btn" id="openJump" aria-label="Show all stops">Stops</button>
-      <button class="btn" id="openLook" aria-label="Look up shops, food, and ryokan">Look up</button>
+      <button class="btn" id="openJump" aria-label="Show all stops" title="Stops">🛑</button>
+      <button class="btn" id="openLook" aria-label="Look up shops, food, and ryokan" title="Look up">🔍</button>
       <span class="count" id="count">1 / 13</span>
       <div class="clock">
         <span class="time" id="clock" aria-live="off">0:00</span>
@@ -1384,4 +1384,4 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !lk.hidden) lk.h
 setMode(mode);
 </script>
 
-</body></html>
+<script>if("serviceWorker" in navigator && location.protocol==="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script></body></html>
