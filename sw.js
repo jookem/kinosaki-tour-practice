@@ -11,7 +11,7 @@
  *     new files the next time they open the app online.
  *   - If you add a new file (a photo, a script), add its path to FILES.
  */
-const CACHE = "kinosaki-tour-v20";
+const CACHE = "kinosaki-tour-v21";
 const FILES = [
   "./",
   "index.html",
@@ -37,9 +37,11 @@ const FILES = [
   "js/11-3d-and-ar.js",
   "js/12-self-guided-tour.js",
   "js/13-flashcards.js",
+  "js/14-bath-game-and-crowd.js",
   "js/3d-data.js",
   "js/data/checklist.js",
   "js/data/flashcards.js",
+  "js/data/ar-extras.js",
   "js/data/lookup-places.js",
   "js/data/map-drawing.js",
   "js/data/places.js",
@@ -50,6 +52,12 @@ const FILES = [
   "three.min.js",
   "OrbitControls.js",
   "BufferGeometryUtils.js",
+  "img/then/jma1925_14.jpg",
+  "img/then/jma1925_15.jpg",
+  "img/then/jma1925_16.jpg",
+  "img/then/jma1925_17.jpg",
+  "img/then/jma1925_18.jpg",
+  "img/then/jma1925_19.jpg",
   "img/s04_1.jpg",
   "img/s04_2.jpg",
   "img/s05_1.jpg",

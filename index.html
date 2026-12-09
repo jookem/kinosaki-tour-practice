@@ -17,14 +17,15 @@
                      checklist.js      the My Kinosaki checklist
                      translations.js   Japanese interface text
                      map-drawing.js    icons and the town map drawing (generated)
+                     ar-extras.js      literary monuments, 1925 photos and the crowd data link for AR
     js/            the app code, one file per part, loaded in order:
                      01 language and saved settings   08 cues and script sheets
                      02 live schedule (bath hours)    09 Look up
                      03 tour content helpers          10 settings
-                     04 stop map                      11 3D view
+                     04 stop map                      11 3D view and AR
                      05 stop pages and tour clock     12 app mode and self-guided tour
                      06 guest tools, My Kinosaki      13 flashcards
-                     07 read aloud
+                     07 read aloud                    14 bath hopping game and crowd levels
                    Each file starts with "What it does" and "How to change it by hand".
     3d.html        3D model of the town and route (its map data is in js/3d-data.js)
     ar.html        AR camera view
@@ -102,6 +103,12 @@
     <p class="where">Places, hours, and phone numbers come from Google Maps. Hours can change, so check the door or the Map link.</p>
   </div>
 </div>
+<div class="jump" id="bathgame" hidden role="dialog" aria-label="Bath hopping">
+  <div class="wrap">
+    <h2><span id="bgTitle">Bath hopping</span> <button class="btn" id="closeBath">Close</button></h2>
+    <div id="bgBody"></div>
+  </div>
+</div>
 <div class="jump" id="mine" hidden role="dialog" aria-label="My Kinosaki">
   <div class="wrap">
     <h2>My Kinosaki <button class="btn" id="closeMine">Close</button></h2>
@@ -138,7 +145,7 @@
 <div class="vis" id="vis" hidden>
   <div class="vh"><span class="count" id="vCount"></span><button class="btn" id="vLang">日本語</button><button class="btn" id="vSet" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="gear" fill-rule="evenodd" d="M9.75 4.74 L10.07 1.98 L13.93 1.98 L14.25 4.74 L15.55 5.28 L17.72 3.56 L20.44 6.28 L18.72 8.45 L19.26 9.75 L22.02 10.07 L22.02 13.93 L19.26 14.25 L18.72 15.55 L20.44 17.72 L17.72 20.44 L15.55 18.72 L14.25 19.26 L13.93 22.02 L10.07 22.02 L9.75 19.26 L8.45 18.72 L6.28 20.44 L3.56 17.72 L5.28 15.55 L4.74 14.25 L1.98 13.93 L1.98 10.07 L4.74 9.75 L5.28 8.45 L3.56 6.28 L6.28 3.56 L8.45 5.28Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button></div>
   <div class="in"><h2 id="vTitle"></h2><p class="sub" id="vSub"></p><div id="vStat"></div><div class="vsay" id="vSay"></div>
-    <div class="vgps"><div class="row"><button class="chipbtn" id="vFollow" aria-pressed="false"><span></span></button><button class="chipbtn" id="v3dBtn"><span></span></button><button class="chipbtn" id="vArBtn"><span></span></button></div><p id="vGps"></p></div>
+    <div class="vgps"><div class="row"><button class="chipbtn" id="vFollow" aria-pressed="false"><span></span></button><button class="chipbtn" id="v3dBtn"><span></span></button><button class="chipbtn" id="vArBtn"><span></span></button><button class="chipbtn" id="vBathBtn"><span>♨ Bath hopping</span></button></div><p id="vGps"></p></div>
     <div class="vmap" id="vMap"></div></div>
   <div class="vbar"><div class="vdots" id="vDots"></div><div class="row"><button class="btn" id="vPrev"></button><button class="btn" id="vPlay"></button><button class="btn" id="vNext"></button></div></div>
 </div>
@@ -174,6 +181,7 @@
 <script src="js/data/suggestions.js"></script>
 <script src="js/data/visitor-tour.js"></script>
 <script src="js/data/flashcards.js"></script>
+<script src="js/data/ar-extras.js"></script>
 
 <!-- App code, loaded in this order -->
 <script src="js/01-language.js"></script>
@@ -189,6 +197,7 @@
 <script src="js/11-3d-and-ar.js"></script>
 <script src="js/12-self-guided-tour.js"></script>
 <script src="js/13-flashcards.js"></script>
+<script src="js/14-bath-game-and-crowd.js"></script>
 
 <!-- Offline support -->
 <script>

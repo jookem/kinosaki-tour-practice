@@ -15,6 +15,9 @@
     - Label colors by type: COL. Screen text in both languages: TX.
     - Shop and food labels: how far away they appear is SHOP_RANGE (meters). The Shops button hides them.
     - Walking speed for "min walk": WALK_M_PER_MIN.
+    - Literary monuments (purple) and 1925 photos (brown) come from js/data/ar-extras.js. How far away they
+      show: LIT_RANGE and THEN_RANGE. How close you must be to check in at a bath: CHECKIN_M.
+    - Bath labels show the crowd level when the app has it ("Quiet · 20%"). Colors: CROWD_COL.
     - The app sends extra details with {ktarInfo}: open/closed status, the story for each stop, a photo,
       guide notes (Guide training only) and the shop list. Change those in js/11-3d-and-ar.js (arInfo).
 -->
@@ -239,6 +242,123 @@
       .card .row {
         flex-wrap: wrap;
       }
+      .card .crowd {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #5c6763;
+      }
+      .card .crowd .bar {
+        height: 10px;
+        border-radius: 5px;
+        background: #e3e7e4;
+        overflow: hidden;
+        margin-bottom: 4px;
+      }
+      .card .crowd i {
+        display: block;
+        height: 100%;
+        border-radius: 5px;
+      }
+      .card .poem {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-left: 4px solid #6b4c9a;
+        background: #f2eef7;
+        border-radius: 8px;
+        font-size: 15px;
+        line-height: 1.7;
+        white-space: pre-line;
+      }
+      .card .poem em {
+        display: block;
+        font-style: normal;
+        color: #5c6763;
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .card .thumbs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        margin-top: 6px;
+      }
+      .card .thumbs img {
+        width: 64px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin: 0;
+        flex: none;
+        border: 2px solid transparent;
+      }
+      .card .thumbs img.on {
+        border-color: #b36414;
+      }
+      body.ov #next {
+        display: none;
+      }
+      .thenov {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        pointer-events: none;
+      }
+      .thenov img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        opacity: 0.55;
+        filter: sepia(0.3);
+      }
+      .thenbar {
+        pointer-events: auto;
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 14px;
+        padding: 10px 12px;
+        color: #1f2a26;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .thenbar span {
+        flex: 1 1 100%;
+      }
+      .thenbar input {
+        flex: 1;
+      }
+      .finish {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 70;
+        color: #1f2a26;
+        width: min(86vw, 340px);
+        background: #fff;
+        border-radius: 18px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      }
+      .finish .medal {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 10px;
+        border-radius: 50%;
+        background: #f08a24;
+        color: #fff;
+        font-size: 40px;
+        line-height: 80px;
+      }
+      .finish b {
+        font-size: 19px;
+      }
       .card b {
         font-size: 18px;
         display: block;
@@ -315,16 +435,41 @@
     <div id="ui">
       <div class="top">
         <button class="btn" id="back">‹ Back</button><button class="btn" id="alignBtn">Align</button
-        ><button class="btn on" id="shopBtn" aria-pressed="true">Shops</button>
+        ><button class="btn on" id="shopBtn" aria-pressed="true">Shops</button
+        ><button class="btn" id="gameBtn" hidden>♨ 0/6</button>
         <div class="stat" id="stat"></div>
       </div>
       <div class="cross" id="cross" hidden></div>
       <div class="hint" id="hint" hidden></div>
+      <!-- "then and now": the old photo laid over the live camera, with a fade slider -->
+      <div class="thenov" id="thenOv" hidden>
+        <img id="thenImg" alt="" />
+        <div class="thenbar">
+          <span id="thenHint"></span>
+          <input type="range" id="thenFade" min="0" max="100" value="55" aria-label="Fade" />
+          <button class="btn" id="thenX"></button>
+        </div>
+      </div>
+      <!-- bath hopping finished -->
+      <div class="finish" id="finish" hidden>
+        <div class="medal">♨</div>
+        <b id="finT"></b>
+        <p id="finD"></p>
+        <button class="btn" id="finX">OK</button>
+      </div>
       <div class="card" id="card" hidden>
         <b id="cT"></b><span class="meta" id="cD"></span>
         <div><span class="st" id="cS" hidden></span></div>
+        <div class="crowd" id="cCrowd" hidden>
+          <div class="bar"><i id="cCrowdBar"></i></div>
+          <span id="cCrowdT"></span>
+        </div>
+        <div class="poem" id="cPoem" hidden></div>
+        <div class="row" id="cCheckRow" hidden><button class="btn" id="cCheck"></button></div>
         <img id="cImg" alt="" hidden />
         <div class="cap" id="cCap" hidden></div>
+        <div class="thumbs" id="cThumbs" hidden></div>
+        <div class="row" id="cOvRow" hidden><button class="btn" id="cOv"></button></div>
         <div class="gnote" id="cNote" hidden></div>
         <div class="story" id="cStory" hidden></div>
         <div class="row">
@@ -784,6 +929,19 @@
             gWhere: "立ち位置",
             gBy: (b, m) => `目安 ${b}・${m}分`,
             gCues: "キュー",
+            lit: "文学碑",
+            then: "1925年の写真",
+            ovBtn: "カメラに重ねて見る",
+            ovHint:
+              "写真と同じ場所に立ち、建物や山の形を重ねてみましょう。スライダーで今と昔を切り替えられます。",
+            ovX: "閉じる",
+            checkIn: "ここでチェックイン",
+            checked: (t) => `${t} にチェックイン済み`,
+            closer: (m) => `あと${m}m近づくとチェックインできます`,
+            crowdT: (n, c, at) => `${c}人中${n}人${at ? "・" + at + "更新" : ""}`,
+            finT: "すべての外湯をめぐりました！",
+            finD: (n, d) => `${d}、${n}つの外湯をすべてめぐりました。`,
+            game: (a, b) => `♨ ${a}/${b}`,
           }
         : {
             gT: "Kinosaki AR",
@@ -820,6 +978,19 @@
             gWhere: "Where to stand",
             gBy: (b, m) => `Be here by ${b} · ${m} min`,
             gCues: "Cues",
+            lit: "Literary monument",
+            then: "1925 photo",
+            ovBtn: "Line it up with the camera",
+            ovHint:
+              "Stand where the photographer stood and line up the rooflines and hills. Use the slider to fade between then and now.",
+            ovX: "Close",
+            checkIn: "Check in here",
+            checked: (t) => `Checked in ${t}`,
+            closer: (m) => `Get ${m} m closer to check in`,
+            crowdT: (n, c, at) => `${n} of ${c} people${at ? " · updated " + at : ""}`,
+            finT: "You've been to every bath!",
+            finD: (n, d) => `All ${n} bath houses, finished ${d}.`,
+            game: (a, b) => `♨ ${a}/${b}`,
           };
       const $ = (id) => document.getElementById(id);
       [
@@ -831,6 +1002,10 @@
         ["cGo", "open"],
         ["cSay", "say"],
         ["shopBtn", "shops"],
+        ["cOv", "ovBtn"],
+        ["thenX", "ovX"],
+        ["thenHint", "ovHint"],
+        ["finT", "finT"],
         ["cX", "close"],
         ["a1T", "a1"],
         ["a2T", "a2"],
@@ -873,7 +1048,13 @@
         stop: "#B36414",
         spot: "#B36414",
         shop: "#8A6D3B",
+        lit: "#6B4C9A",
+        then: "#7A5236",
       };
+      const LIT_RANGE = 250, // meters: literary monuments show inside this distance
+        THEN_RANGE = 300, // meters: 1925 photo spots
+        CHECKIN_M = 60; // meters: how close you must be to check in at a bath
+      const CROWD_COL = { ok: "#2F5A33", "": "#B36414", no: "#9A3324" };
       const SHOP_RANGE = 160, // meters: shop and food labels show inside this distance
         WALK_M_PER_MIN = 75; // walking pace used for "min walk"
       const walkMin = (d) => Math.max(1, Math.round(d / WALK_M_PER_MIN));
@@ -936,7 +1117,7 @@
         INFO = inf || INFO;
         // replace the shop labels with the new list
         for (let i = items.length - 1; i >= 0; i--)
-          if (items[i].p.t === "shop") {
+          if (["shop", "lit", "then"].includes(items[i].p.t)) {
             geo.remove(items[i].s, items[i].pole);
             items.splice(i, 1);
           }
@@ -945,8 +1126,41 @@
             makeItem({ k: "shop" + i, c: "", en: x.n, ja: x.n, lat: x.lat, lng: x.lng, t: "shop", x })
           )
         );
+        (INFO.lit || []).forEach((x) =>
+          items.push(makeItem({ k: x.k, c: "", en: x.n, ja: x.n, lat: x.lat, lng: x.lng, t: "lit", x }))
+        );
+        (INFO.then || []).forEach((x) =>
+          items.push(makeItem({ k: x.k, c: "", en: x.n, ja: x.n, lat: x.lat, lng: x.lng, t: "then", x }))
+        );
         items.forEach((it) => (it.lastTxt = ""));
+        gameUpdate();
       }
+      // ---------------- bath hopping (the app keeps the check-ins) ----------------
+      let finShown = null;
+      function gameUpdate() {
+        const g = INFO.game;
+        if (!g) return;
+        const n = g.baths.filter((b) => g.done[b.k]).length;
+        $("gameBtn").hidden = false;
+        $("gameBtn").textContent = TX.game(n, g.baths.length);
+        $("gameBtn").classList.toggle("on", !!g.finished);
+        if (finShown === null) finShown = g.finished; // don't celebrate an old finish on opening
+        if (g.finished && g.finished !== finShown) {
+          finShown = g.finished;
+          $("finD").textContent = TX.finD(
+            g.baths.length,
+            new Date(g.finished).toLocaleDateString(JA ? "ja-JP" : "en-US", { month: "long", day: "numeric" })
+          );
+          $("finish").hidden = false;
+        }
+      }
+      $("finX").onclick = () => ($("finish").hidden = true);
+      $("gameBtn").onclick = () => {
+        endAll();
+        parent.postMessage({ ktar: "game" }, "*");
+      };
+      const hhmm = (ts) =>
+        new Date(ts).toLocaleTimeString(JA ? "ja-JP" : "en-US", { hour: "numeric", minute: "2-digit" });
       addEventListener("message", (e) => {
         if (e.data && e.data.ktarInfo) applyInfo(e.data.ktarInfo);
       });
@@ -1302,11 +1516,14 @@
           [ue, un] = userGeo(),
           [e, n] = toGeo(p.lat, p.lng);
         const d = Math.hypot(e - ue, n - un),
-          inf = p.t === "shop" ? {} : INFO.pois[p.k] || {},
+          inf = p.t === "shop" || p.t === "lit" || p.t === "then" ? {} : INFO.pois[p.k] || {},
           st = stOf(p),
           dirW = TX.dirs[Math.round((((Math.atan2(e - ue, n - un) * 180) / Math.PI + 360) % 360) / 45) % 8];
         stopSay();
-        $("cT").textContent = (JA ? p.ja : p.en) + (p.c ? `  (${p.c})` : "") + (p.x ? ` · ${p.x.kind}` : "");
+        $("cT").textContent =
+          (JA ? p.ja : p.en) +
+          (p.c ? `  (${p.c})` : "") +
+          (p.t === "shop" ? ` · ${p.x.kind}` : p.t === "lit" ? ` (${p.x.years})` : "");
         $("cD").textContent = TX.dist(fmtDist(d), dirW) + (JA ? "・" : " · ") + TX.walk(walkMin(d));
         $("cS").hidden = !st;
         if (st) {
@@ -1317,6 +1534,68 @@
         if (inf.photo) {
           $("cImg").src = inf.photo[0];
           $("cCap").textContent = inf.photo[1];
+        }
+        // crowd meter (bath houses, when the app has live numbers)
+        const cr = INFO.crowd && INFO.crowd[p.k];
+        $("cCrowd").hidden = !cr;
+        if (cr) {
+          $("cCrowdBar").style.width = Math.min(100, cr.pct) + "%";
+          $("cCrowdBar").style.background = CROWD_COL[cr.c];
+          $("cCrowdT").textContent = [cr.s, cr.pct + "%", TX.crowdT(cr.n, cr.cap, cr.at)].join(JA ? "・" : " · ");
+        }
+        // bath hopping check-in
+        const g = INFO.game,
+          inGame = g && g.baths.some((b) => b.k === p.k);
+        $("cCheckRow").hidden = !inGame;
+        if (inGame) {
+          const when = g.done[p.k];
+          $("cCheck").disabled = !!when || d > CHECKIN_M;
+          $("cCheck").textContent = when
+            ? TX.checked(hhmm(when))
+            : d > CHECKIN_M
+              ? TX.closer(Math.ceil(d - CHECKIN_M))
+              : TX.checkIn;
+          $("cCheck").onclick = () => {
+            parent.postMessage({ ktar: "checkin", k: p.k }, "*");
+            $("cCheck").disabled = true;
+            $("cCheck").textContent = TX.checked(hhmm(Date.now()));
+          };
+        }
+        // literary monument: where it is, the poem and its translation
+        const lx = p.t === "lit" ? p.x : null;
+        $("cPoem").hidden = !(lx && lx.poem);
+        if (lx && lx.poem) $("cPoem").innerHTML = esc(lx.poem) + (lx.tr ? `<em>${esc(lx.tr)}</em>` : "");
+        if (lx) $("cS").hidden = true;
+        // 1925 photo: show it, the other photos, and the camera overlay button
+        const tx = p.t === "then" ? p.x : null;
+        $("cOvRow").hidden = $("cThumbs").hidden = !tx;
+        if (tx) {
+          let cur = tx.img;
+          const show = (src, cap) => {
+            cur = src;
+            $("cImg").src = src;
+            $("cCap").textContent = cap + " · " + tx.credit;
+            document
+              .querySelectorAll("#cThumbs img")
+              .forEach((q) => q.classList.toggle("on", q.dataset.src === src));
+          };
+          $("cImg").hidden = $("cCap").hidden = false;
+          const all = [[tx.img, tx.n]].concat(tx.extra);
+          $("cThumbs").innerHTML = all
+            .map(([s, c]) => `<img src="${s}" data-src="${s}" alt="${esc(c)}" />`)
+            .join("");
+          $("cThumbs")
+            .querySelectorAll("img")
+            .forEach((q, i) => (q.onclick = () => show(all[i][0], all[i][1])));
+          show(tx.img, tx.n);
+          $("cOv").onclick = () => {
+            stopSay();
+            $("card").hidden = true;
+            $("thenImg").src = cur;
+            $("thenOv").hidden = false;
+            document.body.classList.add("ov");
+            $("hint").hidden = true;
+          };
         }
         // guide notes (Guide training only)
         const nt = INFO.guide && inf.note;
@@ -1331,7 +1610,8 @@
               ? `<div><b style="font-size:13px;display:inline">${TX.gCues}:</b><ul>${nt.cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`
               : "");
         // the story: the stop's narration, or the shop's note
-        const paras = inf.say || (p.x && p.x.note ? [p.x.note] : []);
+        const paras =
+          inf.say || (lx ? [lx.where, lx.text] : tx ? [tx.text] : p.x && p.x.note ? [p.x.note] : []);
         $("cStory").hidden = !paras.length;
         $("cStory").innerHTML = paras.map((s, i) => `<p data-i="${i}">${esc(s)}</p>`).join("");
         $("cSay").hidden = !paras.length;
@@ -1343,6 +1623,11 @@
         };
         $("card").hidden = false;
       }
+      $("thenFade").oninput = () => ($("thenImg").style.opacity = $("thenFade").value / 100);
+      $("thenX").onclick = () => {
+        $("thenOv").hidden = true;
+        document.body.classList.remove("ov");
+      };
       $("cX").onclick = () => {
         stopSay();
         $("card").hidden = true;
@@ -1398,6 +1683,8 @@
         watch = null;
       function endAll() {
         stopSay();
+        $("thenOv").hidden = true;
+        document.body.classList.remove("ov");
         try {
           stream && stream.getTracks().forEach((t) => t.stop());
         } catch (e) {}
@@ -1533,28 +1820,46 @@
               d = Math.hypot(dx, dn),
               isNext = p.k === nextKey,
               isShop = p.t === "shop",
-              show = (isShop ? showShops && d < SHOP_RANGE : d < (isNext ? 1500 : 420)) && d > 4;
+              isX = p.t === "lit" || p.t === "then",
+              show =
+                (isShop
+                  ? showShops && d < SHOP_RANGE
+                  : p.t === "lit"
+                    ? d < LIT_RANGE
+                    : p.t === "then"
+                      ? d < THEN_RANGE
+                      : d < (isNext ? 1500 : 420)) && d > 4;
             it.s.visible = it.pole.visible = show;
             if (!show) return;
-            const y = Math.min(15, (isShop ? 3.5 : 5.5) + d * 0.03),
-              sc = Math.max(2.2, d * 0.075) * (isNext ? 1.35 : isShop ? 0.8 : 1);
+            const y = Math.min(15, (isShop || isX ? 3.5 : 5.5) + d * 0.03),
+              sc = Math.max(2.2, d * 0.075) * (isNext ? 1.35 : isShop || isX ? 0.85 : 1);
             it.s.position.set(e, y, -n);
-            const st = stOf(p),
-              stShort = st ? st.s.split(/ · |・/)[0] : "",
+            const cr = INFO.crowd && INFO.crowd[p.k],
+              done = INFO.game && INFO.game.done[p.k],
+              st = cr || stOf(p),
+              stShort = cr
+                ? cr.s + " " + cr.pct + "%"
+                : p.t === "lit"
+                  ? TX.lit
+                  : p.t === "then"
+                    ? TX.then
+                    : st
+                      ? st.s.split(/ · |・/)[0]
+                      : "",
               sub =
                 fmtDist(d) +
                 (JA ? "・" : " · ") +
                 TX.walk(walkMin(d)) +
                 (isNext ? (JA ? "・次" : " · next") : "") +
                 (stShort ? (JA ? "・" : " · ") + stShort : ""),
-              txt = (JA ? p.ja : p.en) + "|" + sub;
+              txt = (JA ? p.ja : p.en) + "|" + sub + "|" + !!done;
             if (txt !== it.lastTxt) {
               const { t, ar } = labelTex(
-                (p.c ? p.c + "  " : "") + (JA ? p.ja : p.en),
+                (done ? "✓ " : "") + (p.c ? p.c + "  " : "") + (JA ? p.ja : p.en),
                 sub,
                 isNext ? "#f08a24" : COL[p.t] || "#B36414",
                 isNext,
-                st && st.c === "no" ? "#9A3324" : st && st.c === "ok" ? "#2F5A33" : ""
+                cr ? CROWD_COL[cr.c] : st && st.c === "no" ? "#9A3324" : st && st.c === "ok" ? "#2F5A33" : ""
               );
               if (it.s.material.map) it.s.material.map.dispose();
               it.s.material.map = t;
@@ -1578,7 +1883,18 @@
             .map((i) => {
               i.s.getWorldPosition(tmp);
               const d = tmp.distanceTo(vc.getWorldPosition(new THREE.Vector3()));
-              return { i, d, pri: i.p.k === nextKey ? -1 : i.p.t === "shop" ? d + 1000 : d };
+              return {
+                i,
+                d,
+                pri:
+                  i.p.k === nextKey
+                    ? -1
+                    : i.p.t === "shop"
+                      ? d + 1000
+                      : i.p.t === "lit" || i.p.t === "then"
+                        ? d + 500
+                        : d,
+              };
             })
             .sort((a, b) => a.pri - b.pri)
             .forEach(({ i, d }) => {

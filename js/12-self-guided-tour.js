@@ -404,6 +404,7 @@ function setApp(m) {
   document.getElementById("setAutoL").textContent = VL("arrive");
   document.querySelector("#setAuto span").textContent = VL("auto");
   document.getElementById("setAutoD").textContent = VL("autoD");
+  if (typeof bgRender === "function") bgRender();
   vi.querySelector("#v3dBtn span").textContent = VL("map3d");
   vi.querySelector("#vArBtn span").textContent = VL("ar");
   vi.querySelector("#vArBtn").onclick = vOpenAR;

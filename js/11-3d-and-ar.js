@@ -132,7 +132,52 @@ function arInfo() {
     note: x.note || "",
     st: arStatus(x, now),
   }));
-  return { pois, shops, guide, voice: store("kt_voice") || "", rate: typeof rate === "number" ? rate : 1 };
+  // literary monuments and then-and-now photos (js/data/ar-extras.js), in the current language
+  const li = L === "ja" ? 1 : 0;
+  const lit = MONUMENTS.map((m) => ({
+    k: m.k,
+    n: m.au[li],
+    years: m.years,
+    lat: m.lat,
+    lng: m.lng,
+    where: m.where[li],
+    text: m[L],
+    poem: m.poem,
+    tr: L === "ja" ? "" : m.tr,
+  }));
+  const then = THEN_NOW.map((x) => ({
+    k: x.k,
+    n: x.title[li],
+    lat: x.lat,
+    lng: x.lng,
+    img: x.img,
+    text: x[L],
+    credit: x.credit,
+    extra: (x.extra || []).map(([src, cap]) => [src, cap[li]]),
+  }));
+  // bath hopping progress and crowd levels (js/14-bath-game-and-crowd.js)
+  const game = { baths: bgBaths().map((k) => ({ k, n: bgName(k) })), done: BG.done, finished: BG.finished };
+  const crowd = {};
+  if (CROWD && CROWD.baths)
+    for (const k in CROWD.baths) {
+      const c = CROWD.baths[k];
+      if (c && c.open && typeof c.pct === "number")
+        crowd[k] = Object.assign(
+          { pct: c.pct, n: c.n, cap: c.cap, at: CROWD.updated || "" },
+          crowdWord(c.pct)
+        );
+    }
+  return {
+    pois,
+    shops,
+    lit,
+    then,
+    game,
+    crowd,
+    guide,
+    voice: store("kt_voice") || "",
+    rate: typeof rate === "number" ? rate : 1,
+  };
 }
 function sendARInfo() {
   const f = document.getElementById("far");
