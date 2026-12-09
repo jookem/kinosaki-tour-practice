@@ -1,0 +1,575 @@
+/*
+ * Base styles, loaded before app.css
+ * Page reset, room for the notch and home bar on phones (the safe-area lines), and the basic look of the
+ * stop map and icons. Most visual changes belong in app.css instead.
+ */
+:root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  margin: 0;
+  padding: 0;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background: #fff;
+  color: #000;
+}
+img {
+  max-width: 100%;
+}
+[hidden]:not([hidden="until-found" i]) {
+  display: none !important;
+}
+.townmap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f6f2;
+}
+.townmap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.mapzoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+.ic {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ic .f-red {
+  fill: var(--closed);
+  stroke: var(--closed);
+}
+.ic .s-white {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+.ic .f-tint {
+  fill: color-mix(in srgb, var(--willow) 16%, transparent);
+}
+.ic .s-soft {
+  stroke-width: 1.6;
+  opacity: 0.6;
+}
+.ic .f-green {
+  fill: var(--willow);
+  stroke: var(--willow);
+}
+.ic .f-lantern {
+  fill: var(--lantern);
+  stroke: none;
+}
+.hrow .btn,
+.modes .chipbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+}
+.mapzoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mapzoom .ic {
+  width: 17px;
+  height: 17px;
+}
+.meinp {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 4px 0 10px;
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg);
+}
+.setg {
+  margin: 0 0 22px;
+}
+.setg .label {
+  margin-bottom: 8px;
+}
+.setg .where {
+  margin: 8px 0 0;
+}
+.setrow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.setsel {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg);
+}
+#settings .chipbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#settings .chipbtn .ic {
+  width: 20px;
+  height: 20px;
+}
+.btn.danger {
+  color: var(--closed);
+  border-color: var(--closed);
+  margin-top: 12px;
+}
+#view,
+.jump .wrap {
+  zoom: var(--zoom, 1);
+}
+.hrow {
+  gap: 6px;
+}
+.hrow .clock {
+  gap: 6px;
+}
+.hrow .btn {
+  padding: 7px 9px;
+}
+html[lang="ja"] .navbtn {
+  font-size: 12px;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .hrow .btn {
+    padding: 6px 7px;
+  }
+  .count {
+    font-size: 12px;
+  }
+}
+
+.mapzoom {
+  right: auto !important;
+  left: 8px;
+}
+.map3d {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  border: 1px solid var(--willow);
+  background: var(--willow);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  min-height: 36px;
+}
+.v3d {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg);
+}
+.v3d iframe {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---- app mode chooser and self-guided tour ---- */
+.pick {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px 32px;
+}
+.pick .in {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.pick h1 {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  margin: 6px 0 4px;
+  color: var(--willow);
+}
+.pick .q {
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.pick .card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  margin: 0 0 14px;
+  font: inherit;
+  color: var(--fg);
+  cursor: pointer;
+}
+.pick .card b {
+  display: block;
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+  font-family: var(--display);
+}
+.pick .card span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.pick .card.g b {
+  color: var(--willow);
+}
+.pick .card.v b {
+  color: var(--lantern);
+}
+.pick .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.vis {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--bg);
+  overflow-y: auto;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+}
+.vis .vh {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vis .vh .count {
+  flex: 1;
+  font-weight: 700;
+  color: var(--muted);
+}
+.vis .in {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 16px 0;
+}
+.vis h2 {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  margin: 4px 0 4px;
+  line-height: 1.25;
+}
+.vis .sub {
+  color: var(--muted);
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.vchip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+.vchip.ok {
+  background: var(--willow-soft);
+  color: var(--willow);
+}
+.vchip.soon {
+  background: var(--lantern-soft);
+  color: var(--lantern);
+}
+.vchip.no {
+  background: var(--closed-soft);
+  color: var(--closed);
+}
+.vsay p {
+  font-size: calc(1.08rem * var(--zoom, 1));
+  line-height: 1.75;
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+.vsay p.on {
+  background: var(--lantern-soft);
+  border-left-color: var(--lantern);
+}
+.vgps {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 14px 0;
+}
+.vgps .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.vgps p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.vmap {
+  margin: 10px 0 0;
+}
+.vbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+.vbar .row {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.vbar .btn {
+  min-height: 46px;
+}
+.vbar #vPlay {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  background: var(--willow);
+  color: #fff;
+  border-color: var(--willow);
+  font-weight: 700;
+}
+.vdots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 640px;
+  margin: 0 auto 8px;
+}
+.vdot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--willow);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.vdot.past {
+  background: var(--willow-soft);
+}
+.vdot.on {
+  background: var(--willow);
+}
+html.visitor .trainOnly {
+  display: none;
+}
+
+/* ---- vocabulary practice ---- */
+.srsstats {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.srsstats b {
+  color: var(--fg);
+  font-size: 1.15rem;
+}
+.vcard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 16px 14px;
+  text-align: center;
+  min-height: 260px;
+  cursor: pointer;
+}
+.vcard.done {
+  cursor: default;
+  min-height: 0;
+}
+.vsec {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.vnew {
+  color: var(--lantern);
+  font-weight: 700;
+}
+.vja {
+  font-family: var(--display);
+  font-size: calc(2.6rem * var(--zoom, 1));
+  line-height: 1.3;
+  margin: 18px 0 8px;
+}
+.vrd {
+  font-size: calc(1.5rem * var(--zoom, 1));
+  color: var(--lantern);
+  margin: 6px 0;
+}
+.ven {
+  font-size: calc(1.6rem * var(--zoom, 1));
+  line-height: 1.35;
+  margin: 10px 0;
+  font-weight: 700;
+}
+.vfront .ven {
+  font-size: calc(2rem * var(--zoom, 1));
+  margin: 24px 0 8px;
+}
+.vfront {
+  font-size: 1.6rem;
+}
+.vback hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+}
+.vex {
+  font-size: calc(1rem * var(--zoom, 1));
+  color: var(--muted);
+  text-align: left;
+  line-height: 1.6;
+  margin: 12px 4px 0;
+}
+.vhear {
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.vbtns {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+#srs #srsShowBtn {
+  flex: 1;
+  min-height: 54px;
+  font-weight: 700;
+  background: var(--willow);
+  color: #fff;
+  border-color: var(--willow);
+  opacity: 1;
+}
+#srs .vg {
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+.vg {
+  flex: 1;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-weight: 700;
+}
+.vg small {
+  font-weight: 500;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+.vg.again {
+  color: var(--closed);
+  border-color: var(--closed);
+}
+.vg.hard {
+  color: var(--lantern);
+  border-color: var(--lantern);
+}
+.vg.good {
+  background: var(--willow);
+  color: #fff;
+  border-color: var(--willow);
+}
+.vg.easy {
+  color: var(--willow);
+  border-color: var(--willow);
+}
+.srsset {
+  margin: 18px 0 0;
+}
+.vq {
+  font-size: calc(1.5rem * var(--zoom, 1));
+  line-height: 1.4;
+  margin: 14px 0;
+  font-weight: 700;
+}
+.va {
+  font-size: calc(1.35rem * var(--zoom, 1));
+  line-height: 1.45;
+  color: var(--willow);
+  font-weight: 700;
+}
+.vimg img {
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.srsset .setg {
+  margin-bottom: 14px;
+}
+.ic .gear {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
