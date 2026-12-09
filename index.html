@@ -1259,12 +1259,16 @@ function buildSegs(){
   });
   return list;
 }
+const BADV=/(en[-_]IN|India|Rishi|Veena|Lekha|Isha|Sangeeta|Neel|Kajal|Aditi|Raveena)/i;
+function okVoice(v){ return v&&/^en/i.test(v.lang)&&!BADV.test(v.lang+" "+v.name); }
+function enVoices(){ if(!synth) return []; const seen=new Set(); return synth.getVoices().filter(v=>{ if(!okVoice(v)||seen.has(v.name)) return false; seen.add(v.name); return true; }); }
+function setV(u){ u.lang="en-US"; if(voice){ u.voice=voice; u.lang=voice.lang; } }
 function pickVoice(){
   if(!synth) return;
-  const vs=synth.getVoices(); if(!vs.length) return;
-  const chosen=store("kt_voice"); if(chosen){ const v=vs.find(v=>v.name===chosen); if(v){ voice=v; return; } }
+  const vs=enVoices(); if(!vs.length) return;
+  const chosen=store("kt_voice"); if(chosen){ const v=vs.find(v=>v.name===chosen); if(v){ voice=v; return; } store("kt_voice",""); }
   const pref=["Samantha","Google US English","Microsoft Aria","Microsoft Jenny","Alex"];
-  voice = pref.map(n=>vs.find(v=>v.name.includes(n))).find(Boolean) || vs.find(v=>v.lang==="en-US") || vs.find(v=>/^en/.test(v.lang)) || null;
+  voice = pref.map(n=>vs.find(v=>v.name.includes(n))).find(Boolean) || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0] || null;
 }
 if(synth){ pickVoice(); try{ synth.addEventListener("voiceschanged",pickVoice) }catch(e){ synth.onvoiceschanged=pickVoice } }
 let speakTok=0; const PAUSE_MS=750;
@@ -1273,7 +1277,7 @@ function stopSpeech(){ speakTok++; try{ synth && synth.cancel() }catch(e){} }
 function speakParts(text,onDone){
   const parts=text.split("‖").map(x=>x.trim()).filter(Boolean), tok=speakTok;
   const sayI=i=>{ if(tok!==speakTok) return; const u=new SpeechSynthesisUtterance(parts[i]);
-    u.lang="en-US"; if(voice) u.voice=voice; u.rate=rate;
+    setV(u); u.rate=rate;
     u.onend=()=>{ if(tok!==speakTok) return; if(i+1<parts.length) setTimeout(()=>sayI(i+1),PAUSE_MS); else if(onDone) onDone(); };
     try{ synth.speak(u) }catch(e){} };
   if(parts.length) setTimeout(()=>sayI(0),60);
@@ -1426,7 +1430,7 @@ document.getElementById("view").addEventListener("keydown",e=>{ if((e.key==="Ent
 function closeSheet(){ if(sheet.hidden) return; stopSpeech(); sheet.hidden=true; if(sheetReturn) sheetReturn.focus(); }
 sheet.addEventListener("click",e=>{ if(e.target.closest("#csPlay")) return; closeSheet(); });
 document.getElementById("csPlay").addEventListener("click",e=>{ e.stopPropagation(); if(!synth) return; stopSpeech();
-  const u=new SpeechSynthesisUtterance(sheetText); u.lang="en-US"; if(voice) u.voice=voice; u.rate=rate; setTimeout(()=>{try{synth.speak(u)}catch(err){}},60); });
+  const u=new SpeechSynthesisUtterance(sheetText); setV(u); u.rate=rate; setTimeout(()=>{try{synth.speak(u)}catch(err){}},60); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
 
 // tour date/time settings (first screen)
@@ -1590,10 +1594,10 @@ document.getElementById("setTheme").onclick=e=>{ const b=e.target.closest("[data
 document.getElementById("setRate").onclick=e=>{ const b=e.target.closest("[data-r]"); if(!b) return; rate=parseFloat(b.dataset.r); store("kt_rate",String(rate)); showRate(); syncSet(); };
 // voice
 function fillVoices(){ const sel=document.getElementById("voiceSel"); if(!synth){ sel.disabled=true; return; }
-  const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang)); const cur=store("kt_voice")||"";
+  const vs=enVoices(); const cur=store("kt_voice")||"";
   sel.innerHTML=`<option value="">${T("Default voice")}</option>`+vs.map(v=>`<option value="${esc(v.name)}"${v.name===cur?" selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join(""); }
-document.getElementById("voiceSel").onchange=e=>{ store("kt_voice",e.target.value); pickVoice(); };
-document.getElementById("voiceTest").onclick=()=>{ if(!synth) return; stopSpeech(); const u=new SpeechSynthesisUtterance("Welcome to Kinosaki Onsen. Let's walk along the willow-lined canal."); u.lang="en-US"; if(voice) u.voice=voice; u.rate=rate; setTimeout(()=>{try{synth.speak(u)}catch(err){}},60); };
+document.getElementById("voiceSel").onchange=e=>{ store("kt_voice",e.target.value); voice=null; pickVoice(); document.getElementById("voiceTest").click(); };
+document.getElementById("voiceTest").onclick=()=>{ if(!synth) return; stopSpeech(); const u=new SpeechSynthesisUtterance("Welcome to Kinosaki Onsen. Let's walk along the willow-lined canal."); setV(u); u.rate=rate; setTimeout(()=>{try{synth.speak(u)}catch(err){}},60); };
 // keep screen on
 let wakeLock=null;
 async function wakeOn(){ try{ if(!("wakeLock" in navigator)) throw 0; wakeLock=await navigator.wakeLock.request("screen"); }catch(e){ wakeLock=null; const n=document.getElementById("wakeNote"); if(n&&store("kt_wake")==="1"&&!("wakeLock" in navigator)) n.textContent=T("This browser can't keep the screen on."); } }
@@ -1827,7 +1831,7 @@ function vStop(){ vPlaying=false; vPara=-1; stopSpeech(); document.querySelector
 function vPlay(from=0){ if(!synth){ return; } stopSpeech(); vPlaying=true; const tok=speakTok, paras=vText().say.map(vResolve), vv=vVoice();
   const sayP=i=>{ if(tok!==speakTok) return; if(i>=paras.length){ vStop(); return; } vPara=i;
     document.querySelectorAll("#vSay p").forEach(p=>p.classList.toggle("on",+p.dataset.i===i)); const cur=document.querySelector(`#vSay p[data-i="${i}"]`); if(cur) cur.scrollIntoView({block:"nearest",behavior:"smooth"});
-    const u=new SpeechSynthesisUtterance(paras[i].replace(/°C/g,LANG==="ja"?"度":" degrees Celsius")); u.lang=LANG==="ja"?"ja-JP":"en-US"; if(vv) u.voice=vv; u.rate=rate*(LANG==="ja"?1.05:1);
+    const u=new SpeechSynthesisUtterance(paras[i].replace(/°C/g,LANG==="ja"?"度":" degrees Celsius")); u.lang=LANG==="ja"?"ja-JP":"en-US"; if(vv){ u.voice=vv; u.lang=vv.lang; } u.rate=rate*(LANG==="ja"?1.05:1);
     u.onend=()=>{ if(tok!==speakTok) return; setTimeout(()=>sayP(i+1),550); }; u.onerror=()=>{ if(tok===speakTok) vStop(); }; try{ synth.speak(u); }catch(e){ vStop(); } };
   document.getElementById("vPlay").innerHTML=ICON.pause+`<span>${VL("pause")}</span>`; setTimeout(()=>sayP(from),60); }
 function vGo(i,play){ if(i<0||i>=VTOUR.length) return; vStop(); vIdx=i; vRender(); document.getElementById("vis").scrollTo({top:0}); if(play) vPlay(0); }
@@ -1919,7 +1923,7 @@ function srsLabel(i,g){ const ms=srsPlan(i,g).due-Date.now(); if(ms<60*MIN) retu
   const d=ms/DAY; return d<30?Math.round(d)+(LANG==="ja"?"日":"d"):(d/30).toFixed(1)+(LANG==="ja"?"か月":"mo"); }
 let srsCur=null, srsShown=false;
 function srsSpeak(text,lang){ if(!synth) return; stopSpeech(); const u=new SpeechSynthesisUtterance(text); u.lang=lang; const vs=synth.getVoices();
-  const v=lang==="ja-JP"?(vs.find(v=>/^ja/i.test(v.lang)&&/Kyoko|O-ren|Google|Nanami|Haruka/i.test(v.name))||vs.find(v=>/^ja/i.test(v.lang))):voice; if(v) u.voice=v; u.rate=Math.min(1,rate); try{ synth.speak(u); }catch(e){} }
+  const v=lang==="ja-JP"?(vs.find(v=>/^ja/i.test(v.lang)&&/Kyoko|O-ren|Google|Nanami|Haruka/i.test(v.name))||vs.find(v=>/^ja/i.test(v.lang))):voice; if(v){ u.voice=v; u.lang=v.lang; } u.rate=Math.min(1,rate); try{ synth.speak(u); }catch(e){} }
 function srsStats(){ const q=srsQueue(), learned=VOCAB.filter((v,i)=>inSec(i)&&srs.c[i]&&srs.c[i].st==="review").length, total=VOCAB.filter((v,i)=>inSec(i)).length;
   return `<span><b>${q.learn.length+q.rev.length}</b> ${T("Due now")}</span><span><b>${Math.min(q.newLeft,q.freshAll)}</b> ${T("New today")}</span><span><b>${learned}</b>/${total} ${T("Learned")}</span>`; }
 function srsRender(){ const el=document.getElementById("srsBody"); document.getElementById("srsStats").innerHTML=srsStats();
