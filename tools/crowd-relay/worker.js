@@ -43,7 +43,7 @@ export function parse(html) {
     /getElementById\("Chart_(\d+)_all"\)[\s\S]*?data:\s*\[\s*(\d+)\s*,\s*(\d+)\s*\][\s\S]*?percent:\s*([\d.]+)\s*,\s*date:\s*"([^"]*)"/g;
   for (let m; (m = re.exec(box));) charts[m[1]] = { n: +m[2], free: +m[3], pct: +m[4], date: m[5] };
   // the bath boxes: name, closed or not, and which chart belongs to it
-  const parts = box.split('<div class="facility').slice(1);
+  const parts = box.split(/<div class="facility(?=[ "])/).slice(1);
   for (const p of parts) {
     const name = (p.match(/class="facility-name">([^<]+)</) || [])[1];
     if (!name) continue;
