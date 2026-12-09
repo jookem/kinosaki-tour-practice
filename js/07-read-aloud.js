@@ -406,7 +406,7 @@ document.addEventListener("click", (e) => {
   if (!t) return;
   e.preventDefault();
   lbReturn = t;
-  document.getElementById("lbImg").src = `img/${t.dataset.img}.jpg`;
+  document.getElementById("lbImg").src = photoSrc(t.dataset.img);
   document.getElementById("lbImg").alt = t.dataset.cap;
   document.getElementById("lbCap").textContent = t.dataset.cap;
   lb.hidden = false;

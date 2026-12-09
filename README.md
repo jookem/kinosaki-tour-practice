@@ -26,7 +26,7 @@ Live site: https://jookem.github.io/kinosaki-tour-practice/
 - **Bath hopping:** check in at each open bath house from the AR camera (within about 60 m). A stamp card in the self-guided tour tracks progress, and finishing all of them shows a badge
 - **Literary monuments:** 11 of the town's poetry stones, with the author, the story behind the stone, and the poem with an English translation where the author's work is out of copyright
 - **Then and now:** photos from right after the 1925 earthquake and fire, which can be laid over the live camera with a fade slider
-- **Crowd levels:** how busy each bath is right now, once the crowd relay is set up (see `tools/crowd-relay/`)
+- **Crowd levels:** how busy each bath is right now, read through the crowd relay (see `tools/crowd-relay/`)
 
 The app can be installed to the home screen and works offline after the first visit.
 
@@ -109,5 +109,6 @@ Bath house hours and days off are in `js/02-schedule.js` (`BATHS`).
 - Terrain: Geospatial Information Authority of Japan elevation tiles
 - 3D library: Three.js (MIT license)
 - 1925 earthquake photos: 気象庁提供 (provided by the Japan Meteorological Agency)
+- Some stop photos come from Wikimedia Commons under the licenses shown with each photo (CC BY 2.5, CC BY-SA 3.0 and 4.0, CC0). The photographer and license appear in each photo's caption.
 - Literary monument information: Kinosaki Onsen Tourism Association, Toyooka City Library and local guides. Poem translations are our own.
 - Photos belong to their original owners and are used here for training only.

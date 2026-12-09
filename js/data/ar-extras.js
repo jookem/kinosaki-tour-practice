@@ -22,7 +22,7 @@
  *     the crowd meters.
  */
 
-const CROWD_URL = "";
+const CROWD_URL = "https://kinosaki-crowd.tegamikureru.workers.dev/";
 
 const MONUMENTS = [
   {

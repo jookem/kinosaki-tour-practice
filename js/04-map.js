@@ -144,7 +144,7 @@ function mapHTML(id) {
     .map((k) => {
       const p = pin(k),
         ph = PHOTOS[k];
-      return `<div class="subrow"><span class="subcode">${p.c}</span>${ph ? `<button class="thumb inrow" data-img="${ph[0][0]}" data-cap="${esc(ph[0][1])}" aria-label="Enlarge photo: ${esc(ph[0][1])}"><img src="img/${ph[0][0]}.jpg" alt=""></button>` : `<span class="nothumb"></span>`}<div class="subtext"><span class="subname">${esc(p.n)}</span>${p.note ? `<small>${esc(p.note)}</small>` : ""}<span class="sublinks"><a class="sublink" href="${gmaps(p)}" target="_blank" rel="noopener">Map</a><a class="sublink" href="${gstreet(p)}" target="_blank" rel="noopener">Street View</a></span></div></div>`;
+      return `<div class="subrow"><span class="subcode">${p.c}</span>${ph ? `<button class="thumb inrow" data-img="${ph[0][0]}" data-cap="${esc(ph[0][1])}" aria-label="Enlarge photo: ${esc(ph[0][1])}"><img src="${photoSrc(ph[0][0])}" alt="" loading="lazy"></button>` : `<span class="nothumb"></span>`}<div class="subtext"><span class="subname">${esc(p.n)}</span>${p.note ? `<small>${esc(p.note)}</small>` : ""}<span class="sublinks"><a class="sublink" href="${gmaps(p)}" target="_blank" rel="noopener">Map</a><a class="sublink" href="${gstreet(p)}" target="_blank" rel="noopener">Street View</a></span></div></div>`;
     })
     .join("");
   const go =

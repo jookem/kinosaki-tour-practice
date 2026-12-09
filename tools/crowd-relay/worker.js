@@ -4,8 +4,8 @@
  * What it does
  *   Reads the "Bath House Crowd Status" on Visit Kinosaki's bath page and returns it as simple JSON
  *   the app can read. Browsers block the app from reading that page directly, so this small relay sits
- *   in between. Results are kept for 60 seconds so the tourism site gets at most one request a minute,
- *   however many phones are using the app.
+ *   in between. Each reading is reused for 60 seconds, so the tourism site gets roughly one request a
+ *   minute however many phones are using the app.
  *
  * What it returns
  *   { "updated": "07:42", "source": "visitkinosaki.com",
@@ -68,6 +68,8 @@ export function parse(html) {
   return out;
 }
 
+let last = null; // the most recent reading: { t: time, body: JSON text }
+
 export default {
   async fetch(request, env, ctx) {
     const headers = {
@@ -75,13 +77,19 @@ export default {
       "access-control-allow-origin": "*",
       "cache-control": `public, max-age=${CACHE_SECONDS}`,
     };
+    // reuse a recent reading (kept in memory, and in Cloudflare's cache where it's available)
+    if (last && Date.now() - last.t < CACHE_SECONDS * 1000) return new Response(last.body, { headers });
     const cache = caches.default,
       key = new Request("https://crowd-relay.cache/latest");
     const hit = await cache.match(key);
     if (hit) return new Response(hit.body, { headers });
     try {
-      const r = await fetch(SOURCE, { headers: { "user-agent": "Kinosaki Town Walk crowd relay" } });
+      const r = await fetch(SOURCE, {
+        headers: { "user-agent": "Kinosaki Town Walk crowd relay" },
+        cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
+      });
       const body = JSON.stringify(parse(await r.text()));
+      last = { t: Date.now(), body };
       ctx.waitUntil(cache.put(key, new Response(body, { headers })));
       return new Response(body, { headers });
     } catch (e) {

@@ -108,7 +108,7 @@ function arInfo() {
       o.title = v[L].t;
       o.say = v[L].say.map(vResolve).filter((s) => s.trim());
     }
-    if (PHOTOS[k]) o.photo = ["img/" + PHOTOS[k][0][0] + ".jpg", PHOTOS[k][0][1]];
+    if (PHOTOS[k]) o.photo = [photoSrc(PHOTOS[k][0][0]), PHOTOS[k][0][1]];
     if (guide && v) {
       const s = STOPS.find((x) => x.id === v.sid);
       if (s)

@@ -11,7 +11,7 @@
  *
  * How to change it by hand
  *   - To add a {token}, add a case to the switch in resolve().
- *   - To change a stop's photos, edit its list in PHOTOS (file names in the img folder).
+ *   - To change a stop's photos, edit its list in PHOTOS (file names in the img folder, or a web address).
  *   - To change what a stop's map highlights, edit its entry in STOPMAP (keys from data/places.js).
  */
 
@@ -106,28 +106,81 @@ const STOPMAP = {
   wrap: { here: ["moto", "kono"], next: null },
 };
 const PHOTOS = {
-  sta: [["s04_2", "1a · Geta display at the station"]],
-  sato: [["s04_1", "1b · Satono-yu"]],
+  // Wikimedia Commons photos (free to use with the credit shown) fill in until our own photos are taken.
+  // To use your own photo instead, put it in img/ and replace the long address with its file name
+  // (without .jpg), like "s04_1". Keep "Photo: ..." credits on any Commons photo you keep.
+  sta: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/View_in_front_of_Kinosaki-Onsen_Station.JPG/960px-View_in_front_of_Kinosaki-Onsen_Station.JPG",
+      "1a · Station square · Photo: そらみみ, CC BY-SA 3.0, Wikimedia Commons",
+    ],
+    ["s04_2", "1a · Geta display at the station"],
+  ],
+  sato: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Kinosaki_satonoyu01_2048.jpg/960px-Kinosaki_satonoyu01_2048.jpg",
+      "1b · Satono-yu · Photo: 663highland, CC BY 2.5, Wikimedia Commons",
+    ],
+  ],
+  oke: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Kinosaki_Station_Street_2026-02_ac_%282%29.jpg/960px-Kinosaki_Station_Street_2026-02_ac_%282%29.jpg",
+      "2a · Crab on display along Station Street · Photo: Asturio Cantabrio, CC BY-SA 4.0, Wikimedia Commons",
+    ],
+  ],
   deli: [["s05_2", "2c · Tajima Beef Delicatessen (beef buns)"]],
-  jizo: [["s06_1", "3 · Jizo-yu, the lantern-shaped building"]],
+  jizo: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Kinosaki_jizoyu2048.jpg/960px-Kinosaki_jizoyu2048.jpg",
+      "3 · Jizo-yu · Photo: 663highland, CC BY 2.5, Wikimedia Commons",
+    ],
+  ],
   cree: [["s08_2", "4a · Toyooka bag (Toyooka Kaban) logo"]],
   yana: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Kinosaki_yanagiyu2048.jpg/960px-Kinosaki_yanagiyu2048.jpg",
+      "4c · Yanagi-yu · Photo: 663highland, CC BY 2.5, Wikimedia Commons",
+    ],
     ["s08_1", "4b · Bridge and willows by Yanagi-yu"],
-    ["s07_1", "4c · Yanagi-yu"],
   ],
   ichi: [
-    ["s10_1", "5 · Ichino-yu"],
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Kinosaki1noyu01_2816.jpg/960px-Kinosaki1noyu01_2816.jpg",
+      "5 · Ichino-yu · Photo: 663highland, CC BY 2.5, Wikimedia Commons",
+    ],
     ["s10_2", "5 · Hot spring drinking fountain"],
   ],
   iroha: [["s09_1", "7b · Yukata in Kinosaki"]],
-  gosho: [["s11_1", "7a · Goshono-yu"]],
+  gosho: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Kinosaki-Onsen_Gosho-no-yu.jpg/960px-Kinosaki-Onsen_Gosho-no-yu.jpg",
+      "7a · Goshono-yu · Photo: MaedaAkihiko, CC0, Wikimedia Commons",
+    ],
+  ],
   kami: [["s12_2", "8 · Straw craft at Kamiya"]],
-  manda: [["s13_1", "9 · Wooden ladle from the Onsenji story"]],
+  manda: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Kinosaki_mandarayu2816.jpg/960px-Kinosaki_mandarayu2816.jpg",
+      "9 · Mandara-yu · Photo: 663highland, CC BY-SA 4.0, Wikimedia Commons",
+    ],
+    ["s13_1", "9 · Wooden ladle from the Onsenji story"],
+  ],
   moto: [
-    ["s14_1", "10a · Hot spring source"],
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Kinosaki_Onsen_Motoyu_ac.jpg/960px-Kinosaki_Onsen_Motoyu_ac.jpg",
+      "10a · Motoyu, the hot spring source · Photo: Asturio Cantabrio, CC BY-SA 4.0, Wikimedia Commons",
+    ],
     ["s14_2", "10a · Onsen egg basin"],
   ],
+  kono: [
+    [
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Kinosaki_konoyu1920.jpg/960px-Kinosaki_konoyu1920.jpg",
+      "10b · Kono-yu · Photo: 663highland, CC BY 2.5, Wikimedia Commons",
+    ],
+  ],
 };
+// a photo name is either a file in img/ (without .jpg) or a full web address
+const photoSrc = (name) => (/^https?:/.test(name) ? name : `img/${name}.jpg`);
 const pin = (k) => PINS.find((p) => p.k === k);
 function distDir(a, b) {
   const R = 6371000,

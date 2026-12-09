@@ -2,7 +2,7 @@
 
 The app can show how busy each bath house is (for example, "Quiet · 20%" on the bath's AR label). The numbers come from the Bath House Crowd Status board on Visit Kinosaki's bath page. Browsers won't let our app read another website's page directly, so this small relay reads it and hands the numbers to the app.
 
-It runs as a free Cloudflare Worker. The free plan allows 100,000 requests a day, far more than the app needs. The relay keeps each reading for 60 seconds, so Visit Kinosaki gets at most one request a minute however many people use the app.
+It runs as a free Cloudflare Worker. The free plan allows 100,000 requests a day, far more than the app needs. The relay reuses each reading for 60 seconds, so Visit Kinosaki gets roughly one request a minute however many people use the app.
 
 Before you switch it on, check with TTI that it's OK to show Visit Kinosaki's crowd data in the app.
 
