@@ -55,6 +55,7 @@ html.visitor .trainOnly{display:none}
 .vg{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700}.vg small{font-weight:500;font-size:.78rem;opacity:.8}
 .vg.again{color:var(--closed);border-color:var(--closed)}.vg.hard{color:var(--lantern);border-color:var(--lantern)}.vg.good{background:var(--willow);color:#fff;border-color:var(--willow)}.vg.easy{color:var(--willow);border-color:var(--willow)}
 .srsset{margin:18px 0 0}.srsset .setg{margin-bottom:14px}
+.ic .gear{fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
 </style><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3F6E43"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kinosaki Tour"></head><body>
 <title>Kinosaki Tour Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -283,7 +284,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
         <span class="time" id="clock" aria-live="off">0:00</span>
         <button class="btn" id="startBtn" aria-label="Start tour clock" title="Start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="f-green" d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg></button>
         <button class="btn" id="resetBtn" aria-label="Reset tour clock" title="Reset"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg></button>
-      <button class="btn" id="openSet" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+      <button class="btn" id="openSet" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="gear" fill-rule="evenodd" d="M9.75 4.74 L10.07 1.98 L13.93 1.98 L14.25 4.74 L15.55 5.28 L17.72 3.56 L20.44 6.28 L18.72 8.45 L19.26 9.75 L22.02 10.07 L22.02 13.93 L19.26 14.25 L18.72 15.55 L20.44 17.72 L17.72 20.44 L15.55 18.72 L14.25 19.26 L13.93 22.02 L10.07 22.02 L9.75 19.26 L8.45 18.72 L6.28 20.44 L3.56 17.72 L5.28 15.55 L4.74 14.25 L1.98 13.93 L1.98 10.07 L4.74 9.75 L5.28 8.45 L3.56 6.28 L6.28 3.56 L8.45 5.28Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button>
       </div>
     </div>
     <div class="pacebar" id="paceBar" hidden aria-live="off"></div>
@@ -338,7 +339,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
     <div class="setg"><div class="label">Reading speed</div><div class="modes" id="setRate"></div></div>
     <div class="setg"><div class="label">Voice</div><div class="setrow"><select id="voiceSel" class="setsel"></select><button class="btn" id="voiceTest">Test</button></div></div>
     <div class="setg"><div class="label">Text size</div><div class="modes" id="setZoom"><button class="chipbtn" data-z="0.9">Small</button><button class="chipbtn" data-z="1">Medium</button><button class="chipbtn" data-z="1.15">Large</button><button class="chipbtn" data-z="1.3">Extra large</button></div></div>
-    <div class="setg"><div class="label">Theme</div><div class="modes" id="setTheme"><button class="chipbtn" data-t="">Automatic</button><button class="chipbtn" data-t="light">Light</button><button class="chipbtn" data-t="dark">Dark</button></div></div>
+    <div class="setg"><div class="label">Day and night mode</div><div class="modes" id="setTheme"><button class="chipbtn" data-t="light"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Day</button><button class="chipbtn" data-t="dark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>Night</button><button class="chipbtn" data-t=""><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg>Match my phone</button></div><p class="where">Night mode uses dark colors that are easier on the eyes in the evening.</p></div>
     <div class="setg"><div class="label">Keep screen on</div><div class="modes"><button class="chipbtn" id="wakeBtn" aria-pressed="false">Keep the screen on during the tour</button></div><p class="where" id="wakeNote">The screen stays on while the app is open.</p></div>
     <div class="setg trainOnly"><div class="label">Your details</div><button class="btn" id="setMine">Name and introduction (My Kinosaki)</button></div>
     <div class="setg"><div class="label">Backup</div><div class="setrow"><button class="btn" id="bkSave">Save backup file</button><button class="btn" id="bkLoad">Restore from file</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden><p class="where" id="bkNote">Saves your notes, checklist, settings, and tour date to a file. Use it to move to a new phone.</p><button class="btn danger" id="bkReset">Reset everything</button></div>
@@ -351,7 +352,7 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--sur
   <button class="card v" id="pkVisit"><b></b><span></span></button>
   <p class="q" id="pkLater"></p></div></div>
 <div class="vis" id="vis" hidden>
-  <div class="vh"><span class="count" id="vCount"></span><button class="btn" id="vLang">日本語</button><button class="btn" id="vSet" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button></div>
+  <div class="vh"><span class="count" id="vCount"></span><button class="btn" id="vLang">日本語</button><button class="btn" id="vSet" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="gear" fill-rule="evenodd" d="M9.75 4.74 L10.07 1.98 L13.93 1.98 L14.25 4.74 L15.55 5.28 L17.72 3.56 L20.44 6.28 L18.72 8.45 L19.26 9.75 L22.02 10.07 L22.02 13.93 L19.26 14.25 L18.72 15.55 L20.44 17.72 L17.72 20.44 L15.55 18.72 L14.25 19.26 L13.93 22.02 L10.07 22.02 L9.75 19.26 L8.45 18.72 L6.28 20.44 L3.56 17.72 L5.28 15.55 L4.74 14.25 L1.98 13.93 L1.98 10.07 L4.74 9.75 L5.28 8.45 L3.56 6.28 L6.28 3.56 L8.45 5.28Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button></div>
   <div class="in"><h2 id="vTitle"></h2><p class="sub" id="vSub"></p><div id="vStat"></div><div class="vsay" id="vSay"></div>
     <div class="vgps"><div class="row"><button class="chipbtn" id="vFollow" aria-pressed="false"><span></span></button><button class="chipbtn" id="vAuto" aria-pressed="true"><span></span></button><button class="chipbtn" id="v3dBtn"><span></span></button><button class="chipbtn" id="vArBtn"><span></span></button></div><p id="vGps"></p></div>
     <div class="vmap" id="vMap"></div></div>
@@ -1777,7 +1778,7 @@ const VTOUR=[
 const VBATHJ={sato:"さとの湯",jizo:"地蔵湯",yana:"柳湯",ichi:"一の湯",gosho:"御所の湯",manda:"まんだら湯",kono:"鴻の湯"};
 
 // ---- App mode: Guide training or Self-guided tour ----
-Object.assign(JA,{"App mode":"アプリのモード","Guide training":"ガイド研修","Self-guided tour":"セルフガイドツアー"});
+Object.assign(JA,{"Day and night mode":"昼・夜モード","Day":"昼","Night":"夜","Match my phone":"スマホの設定に合わせる","Night mode uses dark colors that are easier on the eyes in the evening.":"夜モードは暗い配色で、夜でも目が疲れにくくなります。","App mode":"アプリのモード","Guide training":"ガイド研修","Self-guided tour":"セルフガイドツアー"});
 const VL=k=>({en:{start:"Start the tour",guide:"Guide training",guideD:"For new guides: the full tour script, cues, timing, practice with read-aloud, and the 3D route.",
   visit:"Self-guided tour",visitD:"For visitors: an audio guide that tells the story at each stop, follows your location, and shows the route in 2D and 3D.",
   choose:"How will you use this app?",later:"You can switch anytime in Settings.",stop:"Stop",of:"of",play:"Play",pause:"Pause",prev:"Back",next:"Next",
