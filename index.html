@@ -1259,7 +1259,7 @@ function buildSegs(){
   });
   return list;
 }
-const BADV=/(en[-_]IN|India|Rishi|Veena|Lekha|Isha|Sangeeta|Neel|Kajal|Aditi|Raveena)/i;
+const BADV=/(en[-_]IN|en[-_]NG|Nigeria|India|Rishi|Veena|Lekha|Isha|Sangeeta|Neel|Kajal|Aditi|Raveena)/i;
 function okVoice(v){ return v&&/^en/i.test(v.lang)&&!BADV.test(v.lang+" "+v.name); }
 function enVoices(){ if(!synth) return []; const seen=new Set(); return synth.getVoices().filter(v=>{ if(!okVoice(v)||seen.has(v.name)) return false; seen.add(v.name); return true; }); }
 function setV(u){ u.lang="en-US"; if(voice){ u.voice=voice; u.lang=voice.lang; } }
