@@ -12,11 +12,17 @@ Live site: https://jookem.github.io/kinosaki-tour-practice/
 - Tour day page with today's bath house closures, crab season, ropeway and shop hours
 - Look up: shops, food and ryokan along the route, with what each place is known for and whether it's open now
 - Flashcards with spaced repetition (like Anki): Kinosaki Onsen vocabulary and tour facts
+- 3D view and AR camera from each stop's map. In AR, tapping a stop also shows the guide notes: where to stand, target time and cues
 
 **Self-guided tour** (for visitors)
 - Narration for each stop in English or Japanese, read aloud
-- Follows the visitor's location and moves to the next stop on arrival
-- Map, Google Maps and Street View links, 3D view and an AR camera (AR is still being field tested)
+- Follows the visitor's location and moves to the next stop on arrival. "Read aloud when I arrive" is in Settings
+- Map, Google Maps and Street View links, 3D view and an AR camera
+
+**AR camera** (both modes, still being field tested)
+- Labels on bath houses, landmarks, shops and food, with distance, walking time and whether each place is open now
+- An arrow and route line to the next stop
+- Tap a label for a photo, the story told at that stop, and a button to read it aloud
 
 The app can be installed to the home screen and works offline after the first visit.
 

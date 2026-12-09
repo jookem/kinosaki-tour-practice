@@ -197,6 +197,21 @@ html[lang="ja"] .navbtn {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   min-height: 36px;
 }
+/* AR camera button, sits just left of the 3D button. Change "right" if you resize either button. */
+.mapar {
+  position: absolute;
+  right: 66px;
+  bottom: 8px;
+  border: 1px solid var(--willow);
+  background: var(--surface);
+  color: var(--willow);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  min-height: 36px;
+}
 .v3d {
   position: fixed;
   inset: 0;
@@ -414,6 +429,10 @@ html[lang="ja"] .navbtn {
 }
 .vdot.on {
   background: var(--willow);
+}
+/* settings that only matter in the self-guided tour */
+html:not(.visitor) .visitOnly {
+  display: none;
 }
 html.visitor .trainOnly {
   display: none;

@@ -151,7 +151,7 @@ function mapHTML(id) {
     np && np !== lp
       ? `<a class="maplink go" href="${gdir(np)}" target="_blank" rel="noopener">Walk to ${np.c} ${esc(np.n)}</a>`
       : "";
-  return `<div class="mapcard"><div class="townmap"><svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" role="img" aria-label="Town map. ${esc(info.replace(/<[^>]+>/g, ""))}">${svg}</svg><button class="mapzoom" type="button">${mapWhole ? ICON.zoom + "Zoom in" : ICON.map + "Whole route"}</button><button class="map3d" type="button" aria-label="Open the 3D town view">3D</button></div>${rows ? `<div class="subrows">${rows}</div>` : ""}<div class="mapinfo">${info}</div>${go}</div>`;
+  return `<div class="mapcard"><div class="townmap"><svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" role="img" aria-label="Town map. ${esc(info.replace(/<[^>]+>/g, ""))}">${svg}</svg><button class="mapzoom" type="button">${mapWhole ? ICON.zoom + "Zoom in" : ICON.map + "Whole route"}</button><button class="mapar" type="button" aria-label="Open the AR camera">AR</button><button class="map3d" type="button" aria-label="Open the 3D town view">3D</button></div>${rows ? `<div class="subrows">${rows}</div>` : ""}<div class="mapinfo">${info}</div>${go}</div>`;
 }
 
 const QA = [

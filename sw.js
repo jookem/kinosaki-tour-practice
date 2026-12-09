@@ -11,7 +11,7 @@
  *     new files the next time they open the app online.
  *   - If you add a new file (a photo, a script), add its path to FILES.
  */
-const CACHE = "kinosaki-tour-v19";
+const CACHE = "kinosaki-tour-v20";
 const FILES = [
   "./",
   "index.html",

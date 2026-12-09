@@ -46,6 +46,9 @@ const VL = (k) =>
       next: "Next",
       follow: "Follow my location",
       auto: "Read aloud when I arrive",
+      arrive: "Arriving at a stop",
+      autoD:
+        "With Follow my location on, the guide moves to the next stop when you get there. Turn this on to have it start reading right away.",
       gpsOff: "Location is off. Tap Follow my location to have the guide move with you.",
       gpsWait: "Finding your location…",
       gpsDeny: "Location isn't available. You can still tap Next at each stop.",
@@ -84,6 +87,9 @@ const VL = (k) =>
       next: "次へ",
       follow: "現在地に合わせて進む",
       auto: "到着したら自動で読み上げ",
+      arrive: "スポット到着時",
+      autoD:
+        "「現在地に合わせて進む」がオンのとき、スポットに着くとガイドが次へ進みます。これをオンにすると、すぐに読み上げを始めます。",
       gpsOff: "位置情報はオフです。「現在地に合わせて進む」を押すと、歩く場所に合わせてガイドが進みます。",
       gpsWait: "現在地を確認しています…",
       gpsDeny: "位置情報が使えません。各スポットで「次へ」を押して進んでください。",
@@ -344,18 +350,7 @@ function vOpen3d() {
 }
 function vOpenAR() {
   vStop();
-  const k = VTOUR[vIdx].pins[0],
-    f = document.getElementById("far"),
-    h = "#next=" + k;
-  document.getElementById("var").hidden = false;
-  if (!f.src) f.src = "ar.html" + h;
-  else {
-    try {
-      f.contentWindow.location.hash = h;
-    } catch (e) {
-      f.src = "ar.html" + h;
-    }
-  }
+  openAR(VTOUR[vIdx].pins[0]);
 }
 addEventListener("message", (e) => {
   const d = e.data;
@@ -364,7 +359,17 @@ addEventListener("message", (e) => {
   if (d.ktar === "stop") {
     const i = VTOUR.findIndex((v) => v.pins.includes(d.k));
     document.getElementById("var").hidden = true;
-    if (i >= 0) vGo(i, false);
+    if (i < 0) return;
+    if (APP === "visit") vGo(i, false);
+    else {
+      // guide training: jump to the matching guide stop
+      const g = STOPS.findIndex((s) => s.id === VTOUR[i].sid);
+      if (g >= 0) {
+        stopSpeech();
+        idx = g;
+        render();
+      }
+    }
   }
 });
 function setApp(m) {
@@ -396,12 +401,14 @@ function setApp(m) {
   pk.querySelector("#pkLang").textContent = VL("lang");
   vi.querySelector("#vLang").textContent = VL("lang");
   vi.querySelector("#vFollow span").textContent = VL("follow");
-  vi.querySelector("#vAuto span").textContent = VL("auto");
+  document.getElementById("setAutoL").textContent = VL("arrive");
+  document.querySelector("#setAuto span").textContent = VL("auto");
+  document.getElementById("setAutoD").textContent = VL("autoD");
   vi.querySelector("#v3dBtn span").textContent = VL("map3d");
   vi.querySelector("#vArBtn span").textContent = VL("ar");
   vi.querySelector("#vArBtn").onclick = vOpenAR;
   vi.querySelector("#vPrev").textContent = VL("prev");
-  vi.querySelector("#vAuto").setAttribute("aria-pressed", vAuto);
+  document.getElementById("setAuto").setAttribute("aria-pressed", vAuto);
   const flip = () => {
     store("kt_lang", LANG === "ja" ? "en" : "ja");
     location.reload();
@@ -428,7 +435,7 @@ function setApp(m) {
     if (p) vPlay(+p.dataset.i);
   };
   vi.querySelector("#vFollow").onclick = () => vFollow(gpsId === null);
-  vi.querySelector("#vAuto").onclick = (e) => {
+  document.getElementById("setAuto").onclick = (e) => {
     vAuto = !vAuto;
     store("kt_vauto", vAuto ? "1" : "0");
     e.currentTarget.setAttribute("aria-pressed", vAuto);

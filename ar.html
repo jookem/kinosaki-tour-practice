@@ -13,6 +13,10 @@
     - Places and their names (English and Japanese): DATA.pois. lat/lng are the positions.
     - How far away labels appear: 420 meters (1500 for the next stop), in the frame() function.
     - Label colors by type: COL. Screen text in both languages: TX.
+    - Shop and food labels: how far away they appear is SHOP_RANGE (meters). The Shops button hides them.
+    - Walking speed for "min walk": WALK_M_PER_MIN.
+    - The app sends extra details with {ktarInfo}: open/closed status, the story for each stop, a photo,
+      guide notes (Guide training only) and the shop list. Change those in js/11-3d-and-ar.js (arInfo).
 -->
 <html>
   <head>
@@ -167,6 +171,74 @@
         padding: 14px 16px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       }
+      .card {
+        max-height: 58vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .card .meta {
+        font-size: 14px;
+        color: #5c6763;
+      }
+      .card .st {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #eef1ef;
+        color: #5c6763;
+      }
+      .card .st.ok {
+        background: #e1ebdf;
+        color: #2f5a33;
+      }
+      .card .st.no {
+        background: #f6e0dc;
+        color: #9a3324;
+      }
+      .card img {
+        display: block;
+        width: 100%;
+        max-height: 160px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-top: 10px;
+      }
+      .card .cap {
+        font-size: 12px;
+        color: #5c6763;
+        margin-top: 4px;
+      }
+      .card .story {
+        font-size: 15px;
+        line-height: 1.6;
+        margin-top: 10px;
+      }
+      .card .story p {
+        margin: 0 0 8px;
+      }
+      .card .story p.on {
+        background: #fff3e2;
+        border-radius: 6px;
+      }
+      .card .gnote {
+        margin-top: 10px;
+        padding: 10px 12px;
+        background: #f3efe6;
+        border-left: 4px solid #b36414;
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .card .gnote ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+      }
+      .card .row {
+        flex-wrap: wrap;
+      }
       .card b {
         font-size: 18px;
         display: block;
@@ -242,15 +314,22 @@
     <canvas id="c"></canvas>
     <div id="ui">
       <div class="top">
-        <button class="btn" id="back">‹ Back</button><button class="btn" id="alignBtn">Align</button>
+        <button class="btn" id="back">‹ Back</button><button class="btn" id="alignBtn">Align</button
+        ><button class="btn on" id="shopBtn" aria-pressed="true">Shops</button>
         <div class="stat" id="stat"></div>
       </div>
       <div class="cross" id="cross" hidden></div>
       <div class="hint" id="hint" hidden></div>
       <div class="card" id="card" hidden>
-        <b id="cT"></b><span id="cD"></span>
+        <b id="cT"></b><span class="meta" id="cD"></span>
+        <div><span class="st" id="cS" hidden></span></div>
+        <img id="cImg" alt="" hidden />
+        <div class="cap" id="cCap" hidden></div>
+        <div class="gnote" id="cNote" hidden></div>
+        <div class="story" id="cStory" hidden></div>
         <div class="row">
-          <button class="btn" id="cGo">Open this stop</button><button class="btn g" id="cX">Close</button>
+          <button class="btn" id="cSay">Read aloud</button><button class="btn" id="cGo">Open this stop</button
+          ><button class="btn g" id="cX">Close</button>
         </div>
       </div>
       <div class="sheet" id="alignSheet" hidden>
@@ -698,6 +777,13 @@
             dirs: ["北", "北東", "東", "南東", "南", "南西", "西", "北西"],
             imHere: (p) => `${p}の前`,
             noNear: "近くにスポットがありません",
+            walk: (m) => `徒歩${m}分`,
+            shops: "お店",
+            say: "読み上げ",
+            stopSay: "停止",
+            gWhere: "立ち位置",
+            gBy: (b, m) => `目安 ${b}・${m}分`,
+            gCues: "キュー",
           }
         : {
             gT: "Kinosaki AR",
@@ -727,6 +813,13 @@
             dirs: ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"],
             imHere: (p) => `At ${p}`,
             noNear: "No stop nearby",
+            walk: (m) => `${m} min walk`,
+            shops: "Shops",
+            say: "Read aloud",
+            stopSay: "Stop",
+            gWhere: "Where to stand",
+            gBy: (b, m) => `Be here by ${b} · ${m} min`,
+            gCues: "Cues",
           };
       const $ = (id) => document.getElementById(id);
       [
@@ -736,6 +829,8 @@
         ["back", "back"],
         ["alignBtn", "align"],
         ["cGo", "open"],
+        ["cSay", "say"],
+        ["shopBtn", "shops"],
         ["cX", "close"],
         ["a1T", "a1"],
         ["a2T", "a2"],
@@ -777,8 +872,12 @@
         ropeway: "#B36414",
         stop: "#B36414",
         spot: "#B36414",
+        shop: "#8A6D3B",
       };
-      function labelTex(name, sub, color, big) {
+      const SHOP_RANGE = 160, // meters: shop and food labels show inside this distance
+        WALK_M_PER_MIN = 75; // walking pace used for "min walk"
+      const walkMin = (d) => Math.max(1, Math.round(d / WALK_M_PER_MIN));
+      function labelTex(name, sub, color, big, subColor) {
         const c = document.createElement("canvas"),
           g = c.getContext("2d");
         const f = big ? 46 : 38,
@@ -805,14 +904,14 @@
         g.font = F;
         g.textBaseline = "middle";
         g.fillText(name, 30, c.height * 0.38);
-        g.fillStyle = "#5C6763";
+        g.fillStyle = subColor || "#5C6763";
         g.font = S;
         g.fillText(sub, 30, c.height * 0.76);
         const t = new THREE.CanvasTexture(c);
         t.minFilter = THREE.LinearFilter;
         return { t, ar: c.width / c.height };
       }
-      const items = DATA.pois.map((p) => {
+      function makeItem(p) {
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true }));
         s.renderOrder = 10;
         geo.add(s);
@@ -828,7 +927,37 @@
         pole.renderOrder = 9;
         geo.add(pole);
         return { p, s, pole, lastTxt: "", ar: 3 };
+      }
+      const items = DATA.pois.map(makeItem);
+      // ---------------- details from the app (status, stories, photos, guide notes, shops) ----------------
+      let INFO = { pois: {}, shops: [], guide: false },
+        showShops = true;
+      function applyInfo(inf) {
+        INFO = inf || INFO;
+        // replace the shop labels with the new list
+        for (let i = items.length - 1; i >= 0; i--)
+          if (items[i].p.t === "shop") {
+            geo.remove(items[i].s, items[i].pole);
+            items.splice(i, 1);
+          }
+        (INFO.shops || []).forEach((x, i) =>
+          items.push(
+            makeItem({ k: "shop" + i, c: "", en: x.n, ja: x.n, lat: x.lat, lng: x.lng, t: "shop", x })
+          )
+        );
+        items.forEach((it) => (it.lastTxt = ""));
+      }
+      addEventListener("message", (e) => {
+        if (e.data && e.data.ktarInfo) applyInfo(e.data.ktarInfo);
       });
+      if (parent !== window) parent.postMessage({ ktar: "hello" }, "*");
+      $("shopBtn").onclick = () => {
+        showShops = !showShops;
+        $("shopBtn").classList.toggle("on", showShops);
+        $("shopBtn").setAttribute("aria-pressed", showShops);
+      };
+      // status for a place: from the app's info (baths, shops on the route) or the shop list
+      const stOf = (p) => (p.t === "shop" ? p.x.st : (INFO.pois[p.k] || {}).st) || null;
       const routeMat = new THREE.MeshBasicMaterial({
         color: 0xf08a24,
         transparent: true,
@@ -1172,8 +1301,41 @@
         const p = items.find((i) => i.s === hit.object).p,
           [ue, un] = userGeo(),
           [e, n] = toGeo(p.lat, p.lng);
-        $("cT").textContent = (JA ? p.ja : p.en) + (p.c ? `  (${p.c})` : "");
-        $("cD").textContent = fmtDist(Math.hypot(e - ue, n - un));
+        const d = Math.hypot(e - ue, n - un),
+          inf = p.t === "shop" ? {} : INFO.pois[p.k] || {},
+          st = stOf(p),
+          dirW = TX.dirs[Math.round((((Math.atan2(e - ue, n - un) * 180) / Math.PI + 360) % 360) / 45) % 8];
+        stopSay();
+        $("cT").textContent = (JA ? p.ja : p.en) + (p.c ? `  (${p.c})` : "") + (p.x ? ` · ${p.x.kind}` : "");
+        $("cD").textContent = TX.dist(fmtDist(d), dirW) + (JA ? "・" : " · ") + TX.walk(walkMin(d));
+        $("cS").hidden = !st;
+        if (st) {
+          $("cS").textContent = st.s;
+          $("cS").className = "st " + (st.c || "");
+        }
+        $("cImg").hidden = $("cCap").hidden = !inf.photo;
+        if (inf.photo) {
+          $("cImg").src = inf.photo[0];
+          $("cCap").textContent = inf.photo[1];
+        }
+        // guide notes (Guide training only)
+        const nt = INFO.guide && inf.note;
+        $("cNote").hidden = !nt;
+        if (nt)
+          $("cNote").innerHTML =
+            `<b style="font-size:14px">${esc(nt.stop)}${nt.by ? " · " + esc(TX.gBy(nt.by, nt.min)) : ""}</b>` +
+            (nt.where
+              ? `<div><b style="font-size:13px;display:inline">${TX.gWhere}:</b> ${esc(nt.where)}</div>`
+              : "") +
+            (nt.cues && nt.cues.length
+              ? `<div><b style="font-size:13px;display:inline">${TX.gCues}:</b><ul>${nt.cues.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`
+              : "");
+        // the story: the stop's narration, or the shop's note
+        const paras = inf.say || (p.x && p.x.note ? [p.x.note] : []);
+        $("cStory").hidden = !paras.length;
+        $("cStory").innerHTML = paras.map((s, i) => `<p data-i="${i}">${esc(s)}</p>`).join("");
+        $("cSay").hidden = !paras.length;
+        $("cSay").onclick = () => (speaking ? stopSay() : sayParas(paras));
         $("cGo").hidden = !p.c;
         $("cGo").onclick = () => {
           endAll();
@@ -1181,7 +1343,52 @@
         };
         $("card").hidden = false;
       }
-      $("cX").onclick = () => ($("card").hidden = true);
+      $("cX").onclick = () => {
+        stopSay();
+        $("card").hidden = true;
+      };
+      function esc(s) {
+        return String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]
+        );
+      }
+      // ---------------- read the card aloud, one paragraph at a time ----------------
+      // Uses the voice chosen in the app's Settings when it matches the language, and the app's reading speed.
+      let speaking = false;
+      function stopSay() {
+        speaking = false;
+        try {
+          speechSynthesis.cancel();
+        } catch (e) {}
+        $("cSay").textContent = TX.say;
+        document.querySelectorAll("#cStory p.on").forEach((q) => q.classList.remove("on"));
+      }
+      function sayParas(paras) {
+        if (!("speechSynthesis" in window)) return;
+        stopSay();
+        speaking = true;
+        $("cSay").textContent = TX.stopSay;
+        const vs = speechSynthesis.getVoices(),
+          want = JA ? /^ja/i : /^en/i,
+          v = vs.find((x) => x.name === INFO.voice && want.test(x.lang)) || vs.find((x) => want.test(x.lang));
+        const one = (i) => {
+          if (!speaking) return;
+          document.querySelectorAll("#cStory p").forEach((q) => q.classList.toggle("on", +q.dataset.i === i));
+          if (i >= paras.length) return stopSay();
+          const u = new SpeechSynthesisUtterance(paras[i].replace(/°C/g, JA ? "度" : " degrees Celsius"));
+          u.lang = JA ? "ja-JP" : "en-US";
+          if (v) {
+            u.voice = v;
+            u.lang = v.lang;
+          }
+          u.rate = INFO.rate || 1;
+          u.onend = () => setTimeout(() => one(i + 1), 400);
+          u.onerror = () => stopSay();
+          speechSynthesis.speak(u);
+        };
+        one(0);
+      }
       function showHint(t) {
         $("hint").textContent = t;
         $("hint").hidden = !t;
@@ -1190,6 +1397,7 @@
       let stream = null,
         watch = null;
       function endAll() {
+        stopSay();
         try {
           stream && stream.getTracks().forEach((t) => t.stop());
         } catch (e) {}
@@ -1324,19 +1532,29 @@
               dn = n - un,
               d = Math.hypot(dx, dn),
               isNext = p.k === nextKey,
-              show = d < (isNext ? 1500 : 420) && d > 4;
+              isShop = p.t === "shop",
+              show = (isShop ? showShops && d < SHOP_RANGE : d < (isNext ? 1500 : 420)) && d > 4;
             it.s.visible = it.pole.visible = show;
             if (!show) return;
-            const y = Math.min(15, 5.5 + d * 0.03),
-              sc = Math.max(2.2, d * 0.075) * (isNext ? 1.35 : 1);
+            const y = Math.min(15, (isShop ? 3.5 : 5.5) + d * 0.03),
+              sc = Math.max(2.2, d * 0.075) * (isNext ? 1.35 : isShop ? 0.8 : 1);
             it.s.position.set(e, y, -n);
-            const txt = (JA ? p.ja : p.en) + "|" + fmtDist(d) + "|" + isNext;
+            const st = stOf(p),
+              stShort = st ? st.s.split(/ · |・/)[0] : "",
+              sub =
+                fmtDist(d) +
+                (JA ? "・" : " · ") +
+                TX.walk(walkMin(d)) +
+                (isNext ? (JA ? "・次" : " · next") : "") +
+                (stShort ? (JA ? "・" : " · ") + stShort : ""),
+              txt = (JA ? p.ja : p.en) + "|" + sub;
             if (txt !== it.lastTxt) {
               const { t, ar } = labelTex(
                 (p.c ? p.c + "  " : "") + (JA ? p.ja : p.en),
-                fmtDist(d) + (isNext ? (JA ? "・次" : " · next") : ""),
+                sub,
                 isNext ? "#f08a24" : COL[p.t] || "#B36414",
-                isNext
+                isNext,
+                st && st.c === "no" ? "#9A3324" : st && st.c === "ok" ? "#2F5A33" : ""
               );
               if (it.s.material.map) it.s.material.map.dispose();
               it.s.material.map = t;
@@ -1360,7 +1578,7 @@
             .map((i) => {
               i.s.getWorldPosition(tmp);
               const d = tmp.distanceTo(vc.getWorldPosition(new THREE.Vector3()));
-              return { i, d, pri: i.p.k === nextKey ? -1 : d };
+              return { i, d, pri: i.p.k === nextKey ? -1 : i.p.t === "shop" ? d + 1000 : d };
             })
             .sort((a, b) => a.pri - b.pri)
             .forEach(({ i, d }) => {
